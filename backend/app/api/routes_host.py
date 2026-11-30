@@ -193,7 +193,7 @@ def submit_verdict(
         )
 
     # Kwam deze speler van de kiosk, dan krijgt Lemon (bij groen én rood)
-    # een stopbericht: sessie + deze ene speler, geen score, geen resultaat.
+    # een stopbericht: sessie + deze ene speler met score 0, nooit het resultaat.
     inbox = request.app.state.lemon_inbox
     session_id = inbox.take_session_id(outcome.wristband_id)
     if session_id is not None and settings.lemon_kiosk_host:

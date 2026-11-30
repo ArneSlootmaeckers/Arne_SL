@@ -265,11 +265,11 @@ def test_verdict_stops_the_player_at_the_kiosk(lemon_client, sent_scores, verdic
     lemon_client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host)
     assert lemon_client.post("/api/host/verdict", json={"verdict": verdict}, headers=host).status_code == 200
 
-    # Eén speler, geen score en geen resultaat (of iemand mag springen gaat nooit naar Lemon).
+    # Eén speler met score 0, nooit het resultaat (of iemand mag springen gaat nooit naar Lemon).
     assert sent_scores == [(KIOSK_IP, 4100, {
         "sessionId": "9a13cc83-d56d-4456-aaf6-821156e780af",
         "gameModeCode": "10",
-        "players": [{"id": PLAYER_ID}],
+        "players": [{"id": PLAYER_ID, "score": 0}],
     })]
 
 
@@ -284,11 +284,11 @@ def test_only_the_judged_player_is_sent_once(lemon_client, sent_scores):
     lemon_client.post("/api/host/verdict", json={"verdict": "ROOD"}, headers=host)
     # Opnieuw openen zonder nieuwe kioskscan kan niet: maar één stopbericht.
     assert lemon_client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host).status_code == 403
-    assert [s[2]["players"] for s in sent_scores] == [[{"id": PLAYER_ID}]]
+    assert [s[2]["players"] for s in sent_scores] == [[{"id": PLAYER_ID, "score": 0}]]
 
     lemon_client.post("/api/host/scan", json={"wristband_id": other}, headers=host)
     lemon_client.post("/api/host/verdict", json={"verdict": "GROEN"}, headers=host)
-    assert [s[2]["players"] for s in sent_scores] == [[{"id": PLAYER_ID}], [{"id": other}]]
+    assert [s[2]["players"] for s in sent_scores] == [[{"id": PLAYER_ID, "score": 0}], [{"id": other, "score": 0}]]
 
 
 def test_no_stop_message_for_the_test_player(lemon_admin, sent_scores):

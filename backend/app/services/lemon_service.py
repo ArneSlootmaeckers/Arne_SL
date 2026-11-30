@@ -9,7 +9,7 @@ de kiosk de spelers van die sessie ter beschikking, op twee manieren:
 
 Na het oordeel van de host (groen of rood) krijgt de kiosk een stopbericht
 (POST http://<kiosk>:<poort>/scores) met de sessionId, gameModeCode en die
-ene speler, zonder score en zonder resultaat (zie scores_payload).
+ene speler met score 0, nooit het resultaat (zie scores_payload).
 
 Gegevensafspraak met IT van Sparkx: enkel de UUID van een speler mag
 bewaard worden (als "bandje-ID" in de database en de logs). Naam en avatar
@@ -224,10 +224,11 @@ def fetch_players(client: httpx.Client, *, host: str, port: int) -> object:
 
 def scores_payload(session_id: str, player_id: str, *, game_mode_code: str) -> dict:
     """Stopbericht voor de kiosk na het oordeel (groen of rood): de sessie
-    en één speler. Bewust zonder score en zonder resultaat: of iemand mag
-    springen, gaat nooit naar Lemon. Lemon gebruikt dit enkel om het spel
-    van die speler te stoppen."""
-    return {"sessionId": session_id, "gameModeCode": game_mode_code, "players": [{"id": player_id}]}
+    en één speler. De score is altijd 0: Lemon verwacht een score per speler
+    (zelfde vorm als een gewoon scorebericht), maar de Ski Jump heeft er geen.
+    Of iemand mag springen, gaat nooit naar Lemon. Lemon gebruikt dit enkel
+    om het spel van die speler te stoppen."""
+    return {"sessionId": session_id, "gameModeCode": game_mode_code, "players": [{"id": player_id, "score": 0}]}
 
 
 def send_scores(client: httpx.Client, *, host: str, port: int, payload: dict) -> None:
