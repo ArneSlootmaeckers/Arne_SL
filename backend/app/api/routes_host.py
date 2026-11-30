@@ -199,9 +199,7 @@ def submit_verdict(
     if session_id is not None and settings.lemon_kiosk_host:
         background.add_task(
             _stop_player_at_kiosk, inbox, settings,
-            lemon_service.scores_payload(
-                session_id, outcome.wristband_id, game_mode_code=settings.lemon_game_mode_code
-            ),
+            lemon_service.scores_payload(session_id, outcome.wristband_id),
         )
 
     return VerdictResponse(

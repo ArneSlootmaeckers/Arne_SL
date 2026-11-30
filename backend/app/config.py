@@ -1,6 +1,7 @@
 """Application configuration, loaded from a single config.yaml file."""
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass, field
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -41,8 +42,6 @@ class Settings:
     # Fallback: deze server vraagt de spelers zelf op bij de kiosk.
     lemon_poll_enabled: bool = False
     lemon_poll_interval_seconds: float = 2
-    # gameModeCode in het stopbericht naar de kiosk (POST /scores) na een oordeel.
-    lemon_game_mode_code: str = "10"
     # GitHub-repo waarvan de releases als update gelden (zie update_service).
     update_repo: str = "ArneSlootmaeckers/Arne_SL"
 
@@ -57,5 +56,9 @@ class Settings:
 
 def load_settings(path: Path = DEFAULT_CONFIG_PATH) -> Settings:
     with open(path, "r", encoding="utf-8") as config_file:
-        raw = yaml.safe_load(config_file)
-    return Settings(**raw)
+        raw = yaml.safe_load(config_file) or {}
+    # Een sleutel die niet (meer) bestaat, wordt overgeslagen: de installer
+    # behoudt een bestaande config.yaml, en een verouderde instelling (bv.
+    # lemon_game_mode_code) mag het opstarten niet tegenhouden.
+    known = {f.name for f in dataclasses.fields(Settings)}
+    return Settings(**{key: value for key, value in raw.items() if key in known})

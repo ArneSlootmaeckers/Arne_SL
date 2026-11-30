@@ -268,7 +268,6 @@ def test_verdict_stops_the_player_at_the_kiosk(lemon_client, sent_scores, verdic
     # Eén speler met score 0, nooit het resultaat (of iemand mag springen gaat nooit naar Lemon).
     assert sent_scores == [(KIOSK_IP, 4100, {
         "sessionId": "9a13cc83-d56d-4456-aaf6-821156e780af",
-        "gameModeCode": "10",
         "players": [{"id": PLAYER_ID, "score": 0}],
     })]
 
@@ -306,7 +305,7 @@ def test_send_scores_posts_to_the_kiosk_and_hides_errors():
         assert request.method == "POST" and str(request.url) == f"http://{KIOSK_IP}:4100/scores"
         return httpx.Response(200)
 
-    payload = lemon_service.scores_payload("s1", PLAYER_ID, game_mode_code="10")
+    payload = lemon_service.scores_payload("s1", PLAYER_ID)
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         lemon_service.send_scores(client, host=KIOSK_IP, port=4100, payload=payload)
 
@@ -516,3 +515,17 @@ def test_host_and_admin_pages_no_longer_read_wristbands():
     for page in ("host/app.js", "admin/app.js", "host/index.html", "admin/index.html"):
         text = (frontend / page).read_text(encoding="utf-8")
         assert "reader.js" not in text and "sim=1" not in text and "NativeBridge" not in text
+
+
+def test_old_config_with_game_mode_code_still_loads(tmp_path):
+    """De installer behoudt config.yaml: een verouderde sleutel (zoals het
+    weggehaalde lemon_game_mode_code) mag het opstarten niet tegenhouden."""
+    from app.config import DEFAULT_CONFIG_PATH, load_settings
+
+    old = tmp_path / "config.yaml"
+    old.write_text(
+        DEFAULT_CONFIG_PATH.read_text(encoding="utf-8") + '\nlemon_game_mode_code: "10"\n', encoding="utf-8"
+    )
+    settings = load_settings(old)
+    assert settings.lemon_kiosk_port == 4100
+    assert not hasattr(settings, "lemon_game_mode_code")

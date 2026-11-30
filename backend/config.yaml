@@ -22,9 +22,8 @@ extra_allowed_networks: []
 lemon_kiosk_host: ""
 lemon_kiosk_port: 4100
 # Na elk oordeel (groen of rood) stuurt de server een stopbericht naar
-# http://<kiosk>:<poort>/scores: sessionId, deze gameModeCode en de ene
-# speler (de UUID met altijd score 0, nooit het resultaat).
-lemon_game_mode_code: "10"
+# http://<kiosk>:<poort>/scores: de sessionId en de ene speler (de UUID met
+# altijd score 0, nooit het resultaat). Daar is niets voor in te stellen.
 # Fallback: zet op true als het doorsturen door de kiosk niet werkt; dan
 # vraagt de server de spelers zelf op via http://<kiosk>:<poort>/players.
 lemon_poll_enabled: false
