@@ -276,7 +276,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # plus the assets they share.
     if (_FRONTEND_DIR / "shared").is_dir():
         app.mount("/shared", StaticFiles(directory=_FRONTEND_DIR / "shared"), name="shared")
-    for screen in ("host", "admin"):
+    for screen in ("host", "admin", "pc"):
         screen_dir = _FRONTEND_DIR / screen
         if screen_dir.is_dir():
             app.mount(f"/{screen}", StaticFiles(directory=screen_dir, html=True), name=screen)

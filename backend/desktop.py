@@ -27,7 +27,9 @@ LOG_DIR = BACKEND_DIR.parent / "data" / "logs"
 # Een eigen, apart browserprofiel: zo is het app-venster altijd een eigen
 # browserproces, dat bij het afsluiten gericht gesloten kan worden.
 PROFILE_DIR = Path(tempfile.gettempdir()) / "ToelatingssysteemKiosk"
-APP_PATH = "/admin/"
+# Het startscherm van de pc ("Het systeem draait"), niet meteen het
+# inlogscherm: anders lijkt het alsof het systeem pas start na een pincode.
+APP_PATH = "/pc/"
 
 
 def redirect_output_if_windowless(log_dir: Path) -> bool:

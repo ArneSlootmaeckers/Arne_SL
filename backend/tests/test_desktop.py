@@ -154,3 +154,12 @@ def test_update_button_restarts_the_app(started, monkeypatch):
     monkeypatch.setattr(run, "restart_requested", lambda: True)
     desktop.main()
     assert started == ["updatecontrole", "server", "venster dicht", "opnieuw"]
+
+
+def test_the_pc_opens_the_start_screen_not_the_login(client):
+    # Anders denkt het personeel dat het systeem pas start na een pincode.
+    assert desktop.APP_PATH == "/pc/"
+    page = client.get(desktop.APP_PATH)
+    assert page.status_code == 200
+    assert "Het systeem draait" in page.text and "Je hoeft hier niets in te geven" in page.text
+    assert 'href="../admin/"' in page.text  # beheer blijft bereikbaar, met pincode

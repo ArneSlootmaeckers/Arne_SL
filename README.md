@@ -99,8 +99,13 @@ Voor gebruik op de pc zelf: dubbelklikken en meteen in de app zitten.
 De installer (of `setup.ps1`) zet de snelkoppeling automatisch klaar.
 
 Dubbelklik de snelkoppeling "Toelatingssysteem" op het bureaublad: de
-server start onzichtbaar op de achtergrond en het **beheerscherm** opent
-(de pc is de beheerplek; het hostscherm draait op de telefoons). In de
+server start onzichtbaar op de achtergrond en het **startscherm van de pc**
+opent (`/pc/`): groot **"Het systeem draait"** en "Je hoeft hier niets in
+te geven", met daaronder **Naar beheer (pincode nodig)**. Zo is duidelijk
+dat het systeem al draait: de pincode is enkel nodig om iets te beheren,
+niet om het systeem te starten. Antwoordt de server niet meer, dan wordt
+het rood: "Het systeem reageert niet". Op de pc zelf gaan de terugknoppen
+van het beheerscherm naar dit startscherm (er is daar geen hostscherm). In de
 taakbalk staat dan **één venster**: een gewoon, verplaatsbaar
 browservenster zonder adresbalk of tabbladen (Chrome of Edge in
 `--app`-modus; is geen van beide geïnstalleerd, dan een gewone

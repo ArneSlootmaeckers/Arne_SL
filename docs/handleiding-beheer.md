@@ -1,9 +1,17 @@
 # Handleiding — beheerscherm (bevoegd personeel)
 
 Het beheerscherm draait op de **pc**. Dubbelklik op de snelkoppeling
-"Toelatingssysteem" op het bureaublad: het systeem start en het
-beheerscherm opent meteen, als één venster in de taakbalk. De telefoons
-van de hosts tonen het hostscherm (zie `handleiding-host.md`).
+"Toelatingssysteem" op het bureaublad: het systeem start en er opent één
+venster met **"Het systeem draait"**. Dan is alles klaar: de telefoons en
+de kiosk werken, en **je hoeft daar niets in te geven**. De telefoons van
+de hosts tonen het hostscherm (zie `handleiding-host.md`).
+
+Wil je iets beheren (logboek, dagoverzicht, telefoons koppelen, pincodes,
+updates)? Klik op **Naar beheer** en log in met de pincode van je groep.
+**← Startscherm** brengt je terug.
+
+Staat er in het rood **"Het systeem reageert niet"**? Laat dan niemand
+springen en dubbelklik opnieuw op de snelkoppeling.
 
 **Venster per ongeluk gesloten?** Geen probleem: het systeem draait
 gewoon verder voor de telefoons. Dubbelklik opnieuw op de snelkoppeling om

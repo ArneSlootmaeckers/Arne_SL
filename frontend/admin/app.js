@@ -1,6 +1,15 @@
 import { ADMIN_TOKEN_KEY, ApiError, api, startHealthPolling } from "../shared/api.js";
 import { enhanceSelect } from "./picker.js";
 
+// Op de pc zelf (de snelkoppeling opent http://127.0.0.1:...) is er geen
+// hostscherm: de terugknoppen gaan daar naar het startscherm van de pc.
+if (["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) {
+  for (const link of document.querySelectorAll('a[href="../host/"]')) {
+    link.href = "../pc/";
+    link.textContent = "← Startscherm";
+  }
+}
+
 const POLLING_INTERVAL_MS = 3000;
 // Mirrors config.yaml's session_inactivity_timeout_seconds default; the
 // server is authoritative (a 401 always triggers logout regardless), this

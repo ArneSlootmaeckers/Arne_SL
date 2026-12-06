@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Toelatingssysteem</title>
+  <link rel="icon" href="../shared/icons/favicon.ico" />
+  <link rel="stylesheet" href="../shared/style-base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Startscherm van de pc (de snelkoppeling opent dit). Bedoeld om duidelijk
+       te maken dat het systeem al draait: een pincode is enkel nodig om iets
+       te beheren, niet om het systeem te starten. -->
+  <main class="pc">
+    <img class="pc-brand" src="../shared/logo.png" alt="Sparkx" />
+
+    <section class="pc-status is-ok" id="pc-status" aria-live="polite">
+      <div class="pc-status-icon" aria-hidden="true">
+        <svg class="icon-ok" viewBox="0 0 24 24" width="56" height="56">
+          <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/>
+        </svg>
+        <svg class="icon-down" viewBox="0 0 24 24" width="56" height="56">
+          <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M12 6v8M12 18.5v.01"/>
+        </svg>
+      </div>
+      <h1 id="pc-title">Het systeem draait</h1>
+      <p class="pc-lead" id="pc-lead">
+        De telefoons en de kiosk kunnen gebruikt worden.
+        <strong>Je hoeft hier niets in te geven.</strong>
+      </p>
+    </section>
+
+    <ul class="pc-notes" id="pc-notes">
+      <li>Dit venster mag je sluiten of verkleinen: het systeem blijft draaien.</li>
+      <li>Opnieuw openen: dubbelklik op <strong>Toelatingssysteem</strong> op het bureaublad.</li>
+    </ul>
+
+    <section class="pc-admin">
+      <div>
+        <h2>Beheer</h2>
+        <p>Enkel voor de beheerder en vaste medewerkers: logboek, dagoverzicht,
+          telefoons koppelen, pincodes en updates.</p>
+      </div>
+      <a class="pc-admin-btn" href="../admin/">Naar beheer <span>(pincode nodig)</span></a>
+    </section>
+
+    <p class="pc-meta" id="pc-meta"></p>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
