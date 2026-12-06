@@ -100,6 +100,9 @@ export const api = {
   verdict: (verdict) => request("POST", "/api/host/verdict", { verdict }),
   practiceAck: () => request("POST", "/api/host/practice-ack"),
   cancelScan: () => request("POST", "/api/host/cancel"),
+  // Potloodje: de pincode geldt enkel voor deze ene wijziging (geen login).
+  hostSetStatus: (wristbandId, status, reason, pincode) =>
+    request("POST", "/api/host/status", { wristband_id: wristbandId, status, reason, pincode }),
   setDeviceName: (name) => request("PUT", "/api/host/device-name", { name }),
   gateScan: (wristbandId) => request("POST", "/api/gate/scan", { wristband_id: wristbandId }),
 

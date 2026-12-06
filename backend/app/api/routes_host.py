@@ -23,6 +23,7 @@ from app.dependencies import (
     client_address,
     get_db,
     get_gate_controller,
+    get_login_limiter,
     get_pairing_limiter,
     get_settings,
     require_paired_device,
@@ -32,16 +33,18 @@ from app.hardware.gate_controller import GateController
 from app.models import PairedDeviceModel
 from app.schemas import (
     DeviceNameRequest,
+    HostStatusRequest,
     PairRequest,
     PairResponse,
     ScanRequest,
     ScanResponse,
     VerdictRequest,
     VerdictResponse,
+    WristbandStatusResponse,
 )
-from app.services import device_service, gate_service, lemon_service, pairing_service, scan_service
+from app.services import auth_service, device_service, gate_service, lemon_service, pairing_service, scan_service
 from app.services.common import log_event
-from app.services.errors import InvalidPairingCodeError, PermissionDeniedError
+from app.services.errors import InvalidPairingCodeError, InvalidPincodeError, PermissionDeniedError
 from app.services.rate_limit import AttemptLimiter
 
 router = APIRouter(prefix="/api/host", tags=["host"])
@@ -221,6 +224,45 @@ def practice_ack(
 ) -> dict:
     scan_service.submit_practice_ack(db, device_id=device.device_id)
     return {"ok": True}
+
+
+# Wie op het hostscherm de status mag aanpassen (potloodje): niet de studenten.
+_MAY_CHANGE_STATUS = ("admin", "supervisor")
+
+
+@router.post("/status", response_model=WristbandStatusResponse)
+def change_status(
+    payload: HostStatusRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    limiter: AttemptLimiter = Depends(get_login_limiter),
+    device: PairedDeviceModel = Depends(require_paired_device),
+) -> WristbandStatusResponse:
+    """Potloodje op het hostscherm: een vaste medewerker (of de beheerder)
+    past de status van de getoonde speler aan met de pincode van zijn groep.
+    De pincode geldt enkel voor deze ene wijziging: er wordt niet ingelogd
+    en er blijft niets op de telefoon staan. Zelfde blokkering na foute
+    pogingen als bij het inloggen."""
+    client = client_address(request)
+    limiter.check(client)
+    try:
+        employee = auth_service.check_pincode(db, pincode=payload.pincode, source=device.device_id, client=client)
+    except InvalidPincodeError:
+        if limiter.record_failure(client):
+            log_event(db, event_type="INLOGGEN_GEBLOKKEERD", source=device.device_id, detail={"ip": client})
+            db.commit()
+        # Bewust geen 401: dat betekent op het hostscherm "toestel niet gekoppeld".
+        raise PermissionDeniedError("Onjuiste pincode.") from None
+    limiter.reset(client)
+    if employee.role not in _MAY_CHANGE_STATUS:
+        raise PermissionDeniedError("Enkel vaste medewerkers en de beheerder kunnen de status aanpassen.")
+
+    scan_service.set_status_manually(
+        db, wristband_id=payload.wristband_id, status=payload.status, reason=payload.reason or None,
+        employee_id=employee.id, source=device.device_id, tz=settings.tz, close_open_scans=True,
+    )
+    return WristbandStatusResponse(wristband_id=payload.wristband_id, status=payload.status)
 
 
 @router.post("/cancel")

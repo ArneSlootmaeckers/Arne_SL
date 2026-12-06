@@ -30,9 +30,13 @@ het hostscherm.
 
 ## Tabblad "Bandje"
 
-Scan een bandje of typ het nummer in en klik op **Bekijk**. Op een
-telefoon kan je het bandje ook tegen de achterkant van de telefoon houden:
-het nummer wordt dan vanzelf ingevuld.
+Typ het bandje-ID (de UUID van de speler, zoals in de logs) in en klik op
+**Bekijk**. Scannen kan niet meer: spelers komen enkel via de kiosk.
+
+**Staat de speler nu op het hostscherm?** Dan is het **potloodje**
+rechtsonder op het hostscherm sneller: daar past een vaste medewerker de
+status meteen aan met de pincode van de vaste medewerkers (zie
+`handleiding-host.md`, "Status aanpassen").
 
 - Je ziet de huidige status en de **geschiedenis van vandaag** (alle scans,
   oordelen en wijzigingen voor dit bandje).

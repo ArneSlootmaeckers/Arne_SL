@@ -115,11 +115,36 @@ kiosk; hij verschijnt dan opnieuw, in het oranje.
   opnieuw. Geef het oordeel dus vóór de volgende speler aan de kiosk start.
 - Komt tijdens een oefensprong (de balk van 5 seconden) al de volgende
   speler binnen, dan telt die oefensprong gewoon mee.
-- **Je kan hier niets terugdraaien.** Als je per ongeluk de verkeerde knop
-  indrukt, kan dat enkel gecorrigeerd worden door een vaste medewerker via
-  de knop **"Profiel"** rechtsboven — die opent het beheerscherm, waar je
-  met de pincode van je groep inlogt. Studenten kunnen daar een bandje
-  enkel opzoeken, niet aanpassen.
+- **Verkeerde knop gedrukt?** Een vaste medewerker past de status aan met
+  het **potloodje** rechtsonder (zie hieronder).
+
+## Status aanpassen (potloodje)
+
+Zolang er een speler op het scherm staat, staat rechtsonder een rond
+knopje met een **potloodje**. Daarmee past een **vaste medewerker** (of
+de beheerder) de status van die speler aan, bv. na een verkeerde knop of
+om iemand een extra kans te geven.
+
+1. Tik op het potloodje. Het scherm blijft staan zolang het venster open
+   is; de huidige status staat gemarkeerd met **nu**.
+2. Kies de nieuwe status: **1e poging**, **2e poging – laatste kans**,
+   **Geslaagd** of **Vandaag niet meer toegestaan**.
+3. Vul eventueel een reden in (komt in het logboek).
+4. Tik de **pincode van de vaste medewerkers** in en tik op **Opslaan**.
+
+De speler verschijnt meteen opnieuw met de nieuwe status; geeft die recht
+op een sprong, dan kan je meteen een oordeel geven. Kreeg hij al een
+oordeel (of "Geen sprong"), dan zie je de nieuwe status even en gaat het
+scherm terug naar wachten: hij scant dan opnieuw aan de kiosk.
+
+- De pincode geldt enkel voor deze ene wijziging: er wordt niet ingelogd
+  en er blijft niets op de telefoon staan.
+- **Studenten** kunnen dit niet: hun pincode wordt geweigerd.
+- Vijf keer een foute pincode na elkaar blokkeert 5 minuten, net als bij
+  het inloggen.
+- Elke wijziging staat in het logboek ("Handmatige wijziging"), met de
+  groep, de telefoon, de oude en de nieuwe status.
+- **Annuleren** sluit het venster zonder iets te veranderen.
 
 ## Geen verbinding
 

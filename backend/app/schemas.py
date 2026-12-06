@@ -105,6 +105,15 @@ class ManualStatusRequest(BaseModel):
     reason: str | None = None
 
 
+class HostStatusRequest(BaseModel):
+    """Potloodje op het hostscherm: nieuwe status + pincode van een vaste
+    medewerker of de beheerder (enkel voor deze ene wijziging)."""
+    wristband_id: str = Field(min_length=1, max_length=64)
+    status: Status
+    reason: str | None = Field(default=None, max_length=200)
+    pincode: str = Field(min_length=1, max_length=64)
+
+
 class WristbandStatusResponse(BaseModel):
     wristband_id: str
     status: Status

@@ -18,7 +18,7 @@ from app import tls
 from app.config import Settings
 from app.dependencies import get_db, get_settings, require_role
 from app.domain.calendar import local_today
-from app.models import DailyStatusModel, EmployeeModel
+from app.models import EmployeeModel
 from app.schemas import (
     EventResponse,
     GroupPincodeRequest,
@@ -37,8 +37,9 @@ from app.services import (
     network_service,
     pairing_service,
     report_service,
+    scan_service,
 )
-from app.services.common import get_or_create_wristband, log_event, now_utc, read_effective_status
+from app.services.common import log_event, now_utc, read_effective_status
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -118,28 +119,10 @@ def set_wristband_status(
     settings: Settings = Depends(get_settings),
     employee: EmployeeModel = Depends(require_role("admin", "supervisor")),
 ) -> WristbandStatusResponse:
-    today = local_today(now_utc(), settings.tz)
-    get_or_create_wristband(db, wristband_id)
-    old_status, row = read_effective_status(db, wristband_id, today)
-
-    if row is None:
-        row = DailyStatusModel(wristband_id=wristband_id, status_date=today)
-        db.add(row)
-    row.status = payload.status.value
-    row.updated_at = now_utc()
-    row.updated_by_employee_id = employee.id
-    row.reason = payload.reason
-
-    log_event(
-        db, event_type="HANDMATIGE_WIJZIGING", wristband_id=wristband_id, source="admin",
-        employee_id=employee.id,
-        detail={
-            "oude_status": old_status.value,
-            "nieuwe_status": payload.status.value,
-            "reden": payload.reason,
-        },
+    scan_service.set_status_manually(
+        db, wristband_id=wristband_id, status=payload.status, reason=payload.reason,
+        employee_id=employee.id, source="admin", tz=settings.tz,
     )
-    db.commit()
     return WristbandStatusResponse(wristband_id=wristband_id, status=payload.status)
 
 

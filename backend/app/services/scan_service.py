@@ -216,6 +216,42 @@ def cancel_scan(db: Session, *, device_id: str) -> CancelOutcome:
     return CancelOutcome(wristband_id=wristband_id, open_elsewhere=open_elsewhere)
 
 
+def set_status_manually(
+    db: Session, *, wristband_id: str, status: Status, reason: str | None, employee_id: int, source: str,
+    tz: ZoneInfo, close_open_scans: bool = False,
+) -> Status:
+    """Een vaste medewerker of de beheerder zet de status van vandaag zelf
+    (beheerscherm, of het potloodje op het hostscherm). Geeft de oude status
+    terug. Met close_open_scans vervallen openstaande scans van dit bandje op
+    alle hostschermen: die hoorden nog bij de oude status (het hostscherm dat
+    de wijziging deed, opent de speler daarna opnieuw)."""
+    today = local_today(now_utc(), tz)
+    get_or_create_wristband(db, wristband_id)
+    old_status, row = read_effective_status(db, wristband_id, today)
+
+    if row is None:
+        row = DailyStatusModel(wristband_id=wristband_id, status_date=today)
+        db.add(row)
+    row.status = status.value
+    row.updated_at = now_utc()
+    row.updated_by_employee_id = employee_id
+    row.reason = reason
+
+    if close_open_scans:
+        for pending in db.execute(
+            select(PendingScanModel).where(PendingScanModel.wristband_id == wristband_id)
+        ).scalars():
+            db.delete(pending)
+
+    log_event(
+        db, event_type="HANDMATIGE_WIJZIGING", wristband_id=wristband_id, source=source,
+        employee_id=employee_id,
+        detail={"oude_status": old_status.value, "nieuwe_status": status.value, "reden": reason},
+    )
+    db.commit()
+    return old_status
+
+
 def reap_expired_pending_scans(db: Session) -> int:
     """Background sweep so a time-out gets logged promptly even without a next scan."""
     now = now_utc()

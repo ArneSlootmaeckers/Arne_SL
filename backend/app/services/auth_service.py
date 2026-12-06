@@ -10,20 +10,27 @@ from app.services.common import log_event, now_utc
 from app.services.errors import InvalidPincodeError, SessionExpiredError
 
 
-def login(db: Session, *, pincode: str, source: str, client: str | None = None) -> tuple[str, EmployeeModel]:
+def check_pincode(db: Session, *, pincode: str, source: str, client: str | None = None) -> EmployeeModel:
+    """Het account (de groep) bij deze pincode, zonder in te loggen. Een
+    foute pincode wordt gelogd (INLOGGEN_MISLUKT) en geeft InvalidPincodeError."""
     employees = db.execute(select(EmployeeModel).where(EmployeeModel.active.is_(True))).scalars()
     for employee in employees:
         if verify_pincode(pincode, employee.pincode_hash):
-            token = generate_session_token()
-            now = now_utc()
-            db.add(SessionModel(token=token, employee_id=employee.id, created_at=now, last_activity_at=now))
-            log_event(db, event_type="INLOGGEN", employee_id=employee.id, source=source)
-            db.commit()
-            return token, employee
+            return employee
 
     log_event(db, event_type="INLOGGEN_MISLUKT", source=source, detail={"ip": client} if client else None)
     db.commit()
     raise InvalidPincodeError("Onjuiste pincode.")
+
+
+def login(db: Session, *, pincode: str, source: str, client: str | None = None) -> tuple[str, EmployeeModel]:
+    employee = check_pincode(db, pincode=pincode, source=source, client=client)
+    token = generate_session_token()
+    now = now_utc()
+    db.add(SessionModel(token=token, employee_id=employee.id, created_at=now, last_activity_at=now))
+    log_event(db, event_type="INLOGGEN", employee_id=employee.id, source=source)
+    db.commit()
+    return token, employee
 
 
 def logout(db: Session, *, token: str, source: str) -> None:

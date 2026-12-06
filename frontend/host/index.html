@@ -69,8 +69,36 @@
       <div class="secondary-actions" id="cancel-actions">
         <button id="btn-cancel" class="btn-text">Geen sprong / annuleer</button>
       </div>
+
+      <!-- Potloodje: status aanpassen, enkel met de pincode van een vaste medewerker. -->
+      <button id="edit-btn" class="edit-btn" type="button" aria-label="Status aanpassen" title="Status aanpassen">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+        </svg>
+      </button>
     </section>
   </main>
+
+  <div id="edit-dialog" class="edit-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <form id="edit-form" class="edit-panel" autocomplete="off">
+      <h2 id="edit-title" class="edit-title">Status aanpassen</h2>
+      <p class="edit-who" id="edit-who"></p>
+      <div class="edit-options" id="edit-options">
+        <button type="button" class="edit-option status-groen" data-status="NOG_NIET_GESPRONGEN">1e poging</button>
+        <button type="button" class="edit-option status-oranje" data-status="HERKANSING">2e poging – laatste kans</button>
+        <button type="button" class="edit-option status-groen" data-status="GESLAAGD">Geslaagd</button>
+        <button type="button" class="edit-option status-rood" data-status="NIET_GESLAAGD">Vandaag niet meer toegestaan</button>
+      </div>
+      <input id="edit-reason" class="edit-input" type="text" maxlength="200" placeholder="Reden (niet verplicht)" />
+      <label class="edit-label" for="edit-pin">Pincode vaste medewerker</label>
+      <input id="edit-pin" class="edit-input edit-pin" type="password" inputmode="numeric" maxlength="64" autocomplete="off" />
+      <p class="edit-error hidden" id="edit-error"></p>
+      <div class="edit-actions">
+        <button type="button" class="edit-cancel" id="edit-cancel">Annuleren</button>
+        <button type="submit" class="edit-save" id="edit-save">Opslaan</button>
+      </div>
+    </form>
+  </div>
 
 
   <script type="module" src="app.js"></script>

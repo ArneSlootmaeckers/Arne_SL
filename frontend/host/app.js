@@ -56,6 +56,16 @@ const els = {
   btnGroen: document.getElementById("btn-groen"),
   btnRood: document.getElementById("btn-rood"),
   btnCancel: document.getElementById("btn-cancel"),
+  editBtn: document.getElementById("edit-btn"),
+  editDialog: document.getElementById("edit-dialog"),
+  editForm: document.getElementById("edit-form"),
+  editWho: document.getElementById("edit-who"),
+  editOptions: [...document.querySelectorAll("#edit-options .edit-option")],
+  editReason: document.getElementById("edit-reason"),
+  editPin: document.getElementById("edit-pin"),
+  editError: document.getElementById("edit-error"),
+  editCancel: document.getElementById("edit-cancel"),
+  editSave: document.getElementById("edit-save"),
 };
 
 let countdownInterval = null;
@@ -69,6 +79,12 @@ let hasPendingScanToCancel = false;
 // van de server dat nog bij die vorige scan hoort, mag het scherm van de
 // nieuwe scan dan niet meer wegnemen.
 let scanSeq = 0;
+// De speler die nu getoond wordt (voor het potloodje), en hoe de lopende
+// timer opnieuw te starten is als het aanpassen geannuleerd wordt.
+let shown = null;
+let resumeTimer = null;
+let editOpen = false;
+let editChoice = null;
 
 function clearTimers() {
   if (countdownInterval) clearInterval(countdownInterval);
@@ -79,6 +95,8 @@ function clearTimers() {
 
 function showWaiting() {
   clearTimers();
+  shown = null;
+  resumeTimer = null;
   els.pairView.classList.add("hidden");
   els.resultView.classList.add("hidden");
   els.waitingView.classList.remove("hidden");
@@ -94,6 +112,9 @@ function isPaired() {
  * dan eerst (opnieuw) koppelen met een code van een beheerder. */
 function showPairing() {
   clearTimers();
+  closeEdit();
+  shown = null;
+  resumeTimer = null;
   scanSeq += 1; // een antwoord op een eerdere scan mag dit niet meer wegnemen
   clearDeviceToken();
   els.waitingView.classList.add("hidden");
@@ -165,6 +186,7 @@ async function autoAcknowledgePractice() {
  * naar "wacht op scan"). */
 function startFinalResultCountdown(durationMs, onExpire) {
   clearTimers();
+  resumeTimer = () => startFinalResultCountdown(durationMs, onExpire);
   els.finalResultBarTrack.classList.remove("hidden");
   const expiresAt = Date.now() + durationMs;
 
@@ -248,7 +270,9 @@ function showLemonWaitingText(enabled) {
 }
 
 async function pollLemon() {
-  if (!isPaired()) return;
+  // Tijdens het aanpassen van een status geen nieuwe speler openen: die
+  // komt binnen zodra het venster dicht is.
+  if (!isPaired() || editOpen) return;
   let body;
   try {
     body = await api.lemonSession();
@@ -284,6 +308,8 @@ async function pollLemon() {
 function renderScanResult(body, player = null) {
   scanSeq += 1;
   clearTimers();
+  shown = { wristbandId: body.wristband_id, player, status: body.status };
+  resumeTimer = null;
   // Speler van de kiosk: naam en foto i.p.v. de (voor de host betekenisloze) UUID.
   els.wristbandId.textContent = player ? "" : body.wristband_id;
   els.wristbandId.classList.toggle("hidden", Boolean(player));
@@ -336,6 +362,7 @@ async function handleVerdict(verdict) {
     const result = await api.verdict(verdict);
     if (seq !== scanSeq) return;
     playSuccessSound();
+    if (shown) shown.status = result.status;
     applyStatusBanner(result.status);
     els.verdictActions.classList.add("hidden");
     hasPendingScanToCancel = false;
@@ -348,7 +375,10 @@ async function handleVerdict(verdict) {
       // HERKANSING: geen eindresultaat, gewoon kort bevestigen en verder.
       els.cancelActions.classList.add("hidden");
       els.finalResultBarTrack.classList.add("hidden");
-      returnTimeout = setTimeout(showWaiting, CONFIRMATION_DISPLAY_MS);
+      resumeTimer = () => {
+        returnTimeout = setTimeout(showWaiting, CONFIRMATION_DISPLAY_MS);
+      };
+      resumeTimer();
     }
   } catch (err) {
     if (seq !== scanSeq || handleUnpaired(err)) return;
@@ -380,6 +410,93 @@ async function handleCancel() {
     if (seq === scanSeq) showWaiting();
   }
 }
+
+// ---- Potloodje: status aanpassen ------------------------------------------
+// Bandjes worden niet meer gescand, dus opzoeken op het beheerscherm kan niet
+// meer: hier past een vaste medewerker (of de beheerder) de status aan van de
+// speler die nu getoond wordt, met de pincode van zijn groep. Die pincode
+// geldt enkel voor deze ene wijziging en wordt nergens bewaard.
+
+function openEdit() {
+  if (!shown || editOpen) return;
+  editOpen = true;
+  clearTimers(); // het scherm blijft staan zolang het venster open is
+  editChoice = null;
+  els.editWho.textContent = shown.player ? playerLabel(shown.player) : shown.wristbandId;
+  for (const option of els.editOptions) {
+    option.classList.toggle("is-current", option.dataset.status === shown.status);
+    option.classList.remove("is-selected");
+  }
+  els.editReason.value = "";
+  els.editPin.value = "";
+  els.editError.classList.add("hidden");
+  els.editDialog.classList.remove("hidden");
+}
+
+function closeEdit() {
+  editOpen = false;
+  els.editPin.value = "";
+  els.editDialog.classList.add("hidden");
+}
+
+function showEditError(message) {
+  els.editError.textContent = message;
+  els.editError.classList.remove("hidden");
+}
+
+function chooseEditStatus(option) {
+  editChoice = option.dataset.status;
+  for (const other of els.editOptions) other.classList.toggle("is-selected", other === option);
+  els.editError.classList.add("hidden");
+}
+
+async function saveEdit(event) {
+  event.preventDefault();
+  if (!shown) return closeEdit();
+  if (!editChoice) return showEditError("Kies eerst de nieuwe status.");
+  const pincode = els.editPin.value.trim();
+  if (!pincode) return showEditError("Vul de pincode van een vaste medewerker in.");
+
+  const { wristbandId, player } = shown;
+  els.editSave.disabled = true;
+  try {
+    await api.hostSetStatus(wristbandId, editChoice, els.editReason.value.trim() || null, pincode);
+  } catch (err) {
+    if (handleUnpaired(err)) return;
+    els.editPin.value = "";
+    showEditError(err instanceof ApiError ? err.message : "Geen verbinding met de server.");
+    return;
+  } finally {
+    els.editSave.disabled = false;
+  }
+
+  const newStatus = editChoice;
+  closeEdit();
+  playSuccessSound();
+  // De speler opnieuw openen met de nieuwe status (bv. een extra kans: dan
+  // kan er meteen een oordeel gegeven worden). Kreeg hij al een oordeel of
+  // "Geen sprong", dan kan dat niet meer zonder nieuwe scan aan de kiosk:
+  // dan enkel de nieuwe status tonen en terug naar wachten.
+  try {
+    renderScanResult(await api.scan(wristbandId), player);
+  } catch (err) {
+    if (handleUnpaired(err)) return;
+    shown = { wristbandId, player, status: newStatus };
+    hasPendingScanToCancel = false;
+    applyStatusBanner(newStatus);
+    els.verdictActions.classList.add("hidden");
+    els.cancelActions.classList.add("hidden");
+    startFinalResultCountdown(FINAL_RESULT_DISPLAY_MS, showWaiting);
+  }
+}
+
+els.editBtn.addEventListener("click", openEdit);
+for (const option of els.editOptions) option.addEventListener("click", () => chooseEditStatus(option));
+els.editForm.addEventListener("submit", saveEdit);
+els.editCancel.addEventListener("click", () => {
+  closeEdit();
+  if (resumeTimer) resumeTimer();
+});
 
 els.btnGroen.addEventListener("click", () => handleVerdict("GROEN"));
 els.btnRood.addEventListener("click", () => handleVerdict("ROOD"));

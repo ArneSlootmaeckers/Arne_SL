@@ -280,3 +280,161 @@ html, body {
 .btn-text:active {
   color: var(--sparkx-geel);
 }
+
+/* ---- Potloodje: status aanpassen (vaste medewerkers) ---------------------- */
+
+.edit-btn {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--kleur-achtergrond-paneel);
+  color: var(--sparkx-geel);
+  border: 2px solid rgba(255, 212, 0, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.edit-btn:active {
+  background: var(--kleur-achtergrond-diep);
+}
+
+.edit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(3, 16, 22, 0.8);
+  overflow-y: auto;
+}
+
+.edit-overlay.hidden {
+  display: none;
+}
+
+.edit-panel {
+  width: 100%;
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--kleur-achtergrond-paneel);
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.edit-title {
+  margin: 0;
+  color: var(--sparkx-geel);
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.edit-who {
+  margin: 0 0 0.3rem;
+  color: var(--kleur-tekst-gedempt);
+  text-align: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.edit-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.edit-option {
+  position: relative;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  color: white;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: left;
+  border: 3px solid transparent;
+  opacity: 0.55;
+}
+
+.edit-option.is-current {
+  padding-right: 3.2rem;
+}
+
+.edit-option.is-current::after {
+  content: "nu";
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.edit-option.is-selected {
+  opacity: 1;
+  border-color: white;
+}
+
+.edit-label {
+  margin-top: 0.4rem;
+  font-weight: 700;
+}
+
+.edit-input {
+  font-size: 1.15rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: none;
+}
+
+.edit-pin {
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.edit-error {
+  margin: 0;
+  color: #ff8a80;
+  font-weight: bold;
+  text-align: center;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.edit-actions button {
+  flex: 1;
+  padding: 0.9rem;
+  border-radius: 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.edit-cancel {
+  background: var(--kleur-achtergrond-diep);
+  color: white;
+}
+
+.edit-save {
+  background: var(--sparkx-gradient);
+  color: var(--kleur-achtergrond-diep);
+}
+
+.edit-save:disabled {
+  opacity: 0.6;
+}

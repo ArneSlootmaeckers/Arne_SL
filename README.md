@@ -164,7 +164,7 @@ namen (er worden geen personeelsgegevens bewaard):
 | Groep | Mag op het beheerscherm |
 |---|---|
 | **Beheerder** | Alles: ook pincodes instellen, telefoons koppelen en de applicatie afsluiten |
-| **Vaste medewerkers** | Bandjes opzoeken en corrigeren, logs, dagoverzicht |
+| **Vaste medewerkers** | Bandjes opzoeken en corrigeren (ook met het potloodje op het hostscherm), logs, dagoverzicht |
 | **Studenten** | Enkel een bandje opzoeken |
 
 De pincodes van vaste medewerkers en studenten stelt de beheerder in op
@@ -288,6 +288,17 @@ binnen via de kiosk."). Zie `LemonInbox.is_kiosk_player` in
 `backend/app/services/lemon_service.py`. Een speler kan geopend worden
 zolang hij nog geen oordeel kreeg; voor een volgende poging scant hij
 opnieuw aan de kiosk.
+
+**Status aanpassen op het hostscherm (potloodje).** Omdat bandjes niet
+meer gescand worden, past een vaste medewerker (of de beheerder) de
+status van de getoonde speler aan met het potloodje rechtsonder op het
+hostscherm: nieuwe status, eventueel een reden, en de pincode van de
+groep. Dat gaat naar `POST /api/host/status` (gekoppeld toestel + pincode;
+geen login, geen sessie, zelfde blokkering na 5 foute pogingen; studenten
+worden geweigerd met 403 — nooit 401, want dat betekent op het hostscherm
+"niet gekoppeld"). Openstaande scans van die speler vervallen; het
+hostscherm opent hem daarna opnieuw met de nieuwe status. Gelogd als
+HANDMATIGE_WIJZIGING met de groep en de telefoon.
 
 Testen zonder kiosk: **Testspeler sturen** op Beheer → Systeem stuurt een
 verzonnen speler naar elk gekoppeld hostscherm.
