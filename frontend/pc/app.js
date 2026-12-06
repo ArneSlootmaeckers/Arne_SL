@@ -9,7 +9,6 @@ const els = {
   status: document.getElementById("pc-status"),
   title: document.getElementById("pc-title"),
   lead: document.getElementById("pc-lead"),
-  notes: document.getElementById("pc-notes"),
   meta: document.getElementById("pc-meta"),
 };
 
@@ -29,7 +28,6 @@ async function showVersion() {
 startHealthPolling(POLLING_INTERVAL_MS, (online) => {
   els.status.classList.toggle("is-ok", online);
   els.status.classList.toggle("is-down", !online);
-  els.notes.classList.toggle("hidden", !online);
   if (online) {
     showVersion();
     els.title.textContent = "Het systeem draait";
