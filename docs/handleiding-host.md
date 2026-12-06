@@ -99,8 +99,9 @@ vraag een beheerder om de kiosk in te stellen (beheerscherm, tabblad
 **Sprong toch niet doorgegaan?** (bezoeker bedenkt zich, wordt weggeroepen, …)
 Druk dan, tijdens het beoordelen, op de kleine link **"Geen sprong /
 annuleer"** onder de knoppen. Dit wist de openstaande sprong meteen,
-zonder dat de status verandert. De speler kan later opnieuw starten aan de
-kiosk.
+zonder dat de status verandert, en stopt ook de game van die speler aan de
+kiosk (net als GESLAAGD of GEFAALD). De speler kan later opnieuw starten
+aan de kiosk.
 
 **2e poging?** Na een afgekeurde 1e sprong scant de speler opnieuw aan de
 kiosk; hij verschijnt dan opnieuw, in het oranje.

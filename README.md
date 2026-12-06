@@ -268,6 +268,15 @@ Een speler verschijnt op elk gekoppeld hostscherm tegelijk. Krijgt hij op
 één toestel een oordeel, dan vervalt hij op de andere, zodat hij nooit
 twee keer beoordeeld wordt.
 
+**De game stoppen.** Na GESLAAGD of GEFAALD, en na **"Geen sprong /
+annuleer"**, stuurt de server een stopbericht naar de kiosk:
+`POST http://<kiosk>:<poort>/scores` met
+`{"sessionId": …, "players": [{"id": <UUID>, "score": 0}]}`. Lemon stopt
+daarmee de game van die speler. Nooit het resultaat (of iemand mag
+springen), en maar één keer per speler. Bij annuleren wacht de server tot
+de speler op geen enkel ander hostscherm meer openstaat (daar kan hij nog
+beoordeeld worden). Een fout staat op Beheer → Systeem.
+
 ## Enkel via de kiosk
 
 Spelers komen **enkel binnen via de Lemon-kiosk**. Bandjes scannen met de

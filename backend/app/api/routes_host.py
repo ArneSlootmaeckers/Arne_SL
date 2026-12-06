@@ -50,6 +50,20 @@ logger = logging.getLogger(__name__)
 _FINAL_STATUSES = (Status.GESLAAGD, Status.NIET_GESLAAGD)
 
 
+def _stop_game_at_kiosk(
+    request: Request, background: BackgroundTasks, settings: Settings, wristband_id: str
+) -> None:
+    """Stopt de game van deze speler bij Lemon (na een oordeel, of na "Geen
+    sprong / annuleer"). Enkel voor spelers van de kiosk, en maar één keer
+    per speler: take_session_id geeft de sessie daarna niet meer terug."""
+    inbox = request.app.state.lemon_inbox
+    session_id = inbox.take_session_id(wristband_id)
+    if session_id is not None and settings.lemon_kiosk_host:
+        background.add_task(
+            _stop_player_at_kiosk, inbox, settings, lemon_service.scores_payload(session_id, wristband_id)
+        )
+
+
 def _stop_player_at_kiosk(inbox, settings: Settings, payload: dict) -> None:
     """Na het antwoord aan het hostscherm: de host wacht hier niet op. Een
     fout wordt enkel kort gemeld (Beheer -> Systeem), zonder inhoud."""
@@ -194,13 +208,7 @@ def submit_verdict(
 
     # Kwam deze speler van de kiosk, dan krijgt Lemon (bij groen én rood)
     # een stopbericht: sessie + deze ene speler met score 0, nooit het resultaat.
-    inbox = request.app.state.lemon_inbox
-    session_id = inbox.take_session_id(outcome.wristband_id)
-    if session_id is not None and settings.lemon_kiosk_host:
-        background.add_task(
-            _stop_player_at_kiosk, inbox, settings,
-            lemon_service.scores_payload(session_id, outcome.wristband_id),
-        )
+    _stop_game_at_kiosk(request, background, settings, outcome.wristband_id)
 
     return VerdictResponse(
         status=outcome.new_status, ski_jump_toegestaan=ski_jump_toegestaan, ski_jump_reden=ski_jump_reden
@@ -217,9 +225,19 @@ def practice_ack(
 
 @router.post("/cancel")
 def cancel_scan(
-    db: Session = Depends(get_db), device: PairedDeviceModel = Depends(require_paired_device)
+    request: Request,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    device: PairedDeviceModel = Depends(require_paired_device),
 ) -> dict:
-    scan_service.cancel_scan(db, device_id=device.device_id)
+    """"Geen sprong / annuleer": de status blijft, en de game van die speler
+    wordt ook bij Lemon gestopt (zelfde stopbericht als na een oordeel).
+    Staat de speler nog open op een ander hostscherm, dan nog niet: daar
+    wordt hij nog afgehandeld, en dat toestel stuurt het stopbericht."""
+    outcome = scan_service.cancel_scan(db, device_id=device.device_id)
+    if not outcome.open_elsewhere:
+        _stop_game_at_kiosk(request, background, settings, outcome.wristband_id)
     return {"ok": True}
 
 

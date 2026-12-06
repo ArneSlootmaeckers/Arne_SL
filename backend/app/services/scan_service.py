@@ -188,7 +188,15 @@ def submit_practice_ack(db: Session, *, device_id: str) -> None:
     db.commit()
 
 
-def cancel_scan(db: Session, *, device_id: str) -> None:
+@dataclass(frozen=True)
+class CancelOutcome:
+    wristband_id: str
+    # Staat dezelfde speler nog open op een ander hostscherm? Dan wordt hij
+    # daar nog afgehandeld (zie routes_host.cancel_scan).
+    open_elsewhere: bool
+
+
+def cancel_scan(db: Session, *, device_id: str) -> CancelOutcome:
     """Discard the device's pending scan without any status change — for when
     the visitor scanned but didn't actually jump (changed their mind, called
     away, ...).
@@ -202,6 +210,10 @@ def cancel_scan(db: Session, *, device_id: str) -> None:
     db.delete(pending)
     log_event(db, event_type="GEANNULEERD", wristband_id=wristband_id, source=device_id)
     db.commit()
+    open_elsewhere = db.execute(
+        select(PendingScanModel.device_id).where(PendingScanModel.wristband_id == wristband_id).limit(1)
+    ).first() is not None
+    return CancelOutcome(wristband_id=wristband_id, open_elsewhere=open_elsewhere)
 
 
 def reap_expired_pending_scans(db: Session) -> int:

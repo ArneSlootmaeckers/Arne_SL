@@ -272,6 +272,45 @@ def test_verdict_stops_the_player_at_the_kiosk(lemon_client, sent_scores, verdic
     })]
 
 
+def test_no_jump_also_stops_the_game_at_the_kiosk(lemon_client, sent_scores):
+    # "Geen sprong / annuleer": status blijft, maar de game bij Lemon stopt ook.
+    _kiosk(lemon_client).post("/api/lemon/session", json=_session())
+    host = paired(lemon_client, "host-1")
+    lemon_client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host)
+    assert lemon_client.post("/api/host/cancel", headers=host).status_code == 200
+
+    assert sent_scores == [(KIOSK_IP, 4100, {
+        "sessionId": "9a13cc83-d56d-4456-aaf6-821156e780af",
+        "players": [{"id": PLAYER_ID, "score": 0}],
+    })]
+    # Opnieuw openen kan pas na een nieuwe scan aan de kiosk.
+    assert lemon_client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host).status_code == 403
+
+
+def test_no_jump_on_one_phone_waits_for_the_other(lemon_client, sent_scores):
+    # Staat de speler nog open op een andere telefoon, dan wordt hij daar nog
+    # afgehandeld: pas dan één stopbericht.
+    _kiosk(lemon_client).post("/api/lemon/session", json=_session())
+    host1, host2 = paired(lemon_client, "host-1"), paired(lemon_client, "host-2")
+    for host in (host1, host2):
+        lemon_client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host)
+
+    lemon_client.post("/api/host/cancel", headers=host1)
+    assert sent_scores == []
+    assert lemon_client.post("/api/host/verdict", json={"verdict": "GROEN"}, headers=host2).status_code == 200
+    assert [s[2]["players"] for s in sent_scores] == [[{"id": PLAYER_ID, "score": 0}]]
+
+
+def test_no_jump_for_the_test_player_sends_nothing(lemon_admin, sent_scores):
+    client = lemon_admin
+    host = paired(client, "host-1")
+    client.post("/api/admin/lemon/test-session", headers=_admin(client))
+    test_id = client.get("/api/host/lemon/session", headers=host).json()["session"]["players"][0]["id"]
+    client.post("/api/host/scan", json={"wristband_id": test_id}, headers=host)
+    assert client.post("/api/host/cancel", headers=host).status_code == 200
+    assert sent_scores == []
+
+
 def test_only_the_judged_player_is_sent_once(lemon_client, sent_scores):
     other = "305b1224-f528-4704-a8a0-5adaefcdd397"
     payload = _session()
