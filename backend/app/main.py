@@ -16,6 +16,7 @@ from pathlib import Path
 import httpx
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -232,6 +233,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     for exc_class, status_code in _ERROR_STATUS_CODES.items():
         app.add_exception_handler(exc_class, _make_handler(status_code))
+
+    # Ongeldige invoer: een leesbare melding i.p.v. de technische lijst van
+    # FastAPI (de schermen tonen "detail" letterlijk). Een eigen controle in
+    # de schema's (bv. "Vul een reden in.") komt zo rechtstreeks op het scherm.
+    async def _invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
+        messages = [
+            str(error.get("msg", "")).removeprefix("Value error, ")
+            for error in exc.errors()
+            if error.get("type") == "value_error"
+        ]
+        return JSONResponse(status_code=422, content={"detail": messages[0] if messages else "Ongeldige invoer."})
+
+    app.add_exception_handler(RequestValidationError, _invalid_request)
 
     # Zonder Cache-Control mag een browser/WebView een oude app.js blijven
     # gebruiken na een update, en een oude pagina met een nieuwe server laat

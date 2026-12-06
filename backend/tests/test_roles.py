@@ -39,7 +39,7 @@ def test_student_can_look_up_a_wristband_with_todays_history(client, student_emp
 
 def test_student_cannot_change_a_status(client, student_employee):
     response = client.post(
-        "/api/admin/wristbands/S001/status", json={"status": "GESLAAGD"}, headers=_headers(client, "2468")
+        "/api/admin/wristbands/S001/status", json={"status": "GESLAAGD", "reason": "test"}, headers=_headers(client, "2468")
     )
     assert response.status_code == 403
 
@@ -69,7 +69,7 @@ def test_permanent_staff_can_correct_a_status(client, supervisor_employee):
 
 def test_logs_show_which_group_did_something(client, admin_employee, supervisor_employee):
     client.post(
-        "/api/admin/wristbands/S001/status", json={"status": "GESLAAGD"}, headers=_headers(client, "5678")
+        "/api/admin/wristbands/S001/status", json={"status": "GESLAAGD", "reason": "test"}, headers=_headers(client, "5678")
     )
     admin = _headers(client, "1234")
 

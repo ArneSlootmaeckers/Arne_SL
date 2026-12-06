@@ -3,9 +3,16 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.domain.status import Status, Verdict
+
+
+def _required_reason(value: str) -> str:
+    value = value.strip()
+    if not value:
+        raise ValueError("Vul een reden in.")
+    return value
 
 
 class ScanRequest(BaseModel):
@@ -102,7 +109,14 @@ class GroupResponse(BaseModel):
 
 class ManualStatusRequest(BaseModel):
     status: Status
-    reason: str | None = None
+    # Verplicht: zo staat in het logboek altijd waarom een status met de hand
+    # veranderd werd.
+    reason: str = Field(max_length=200)
+
+    @field_validator("reason")
+    @classmethod
+    def _reason_required(cls, value: str) -> str:
+        return _required_reason(value)
 
 
 class HostStatusRequest(BaseModel):
@@ -110,8 +124,13 @@ class HostStatusRequest(BaseModel):
     medewerker of de beheerder (enkel voor deze ene wijziging)."""
     wristband_id: str = Field(min_length=1, max_length=64)
     status: Status
-    reason: str | None = Field(default=None, max_length=200)
+    reason: str = Field(max_length=200)
     pincode: str = Field(min_length=1, max_length=64)
+
+    @field_validator("reason")
+    @classmethod
+    def _reason_required(cls, value: str) -> str:
+        return _required_reason(value)
 
 
 class WristbandStatusResponse(BaseModel):

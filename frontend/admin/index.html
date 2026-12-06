@@ -44,7 +44,7 @@
 
     <nav class="tabs">
       <!-- data-roles: welke groepen dit tabblad zien (zie de server voor wat ze mogen). -->
-      <button class="tab-btn active" data-tab="bandje" data-roles="admin supervisor student">Bandje</button>
+      <button class="tab-btn active" data-tab="bandje" data-roles="admin supervisor student">Spelers</button>
       <button class="tab-btn hidden" data-tab="logs" data-roles="admin supervisor">Logs</button>
       <button class="tab-btn hidden" data-tab="rapport" data-roles="admin supervisor">Dagoverzicht</button>
       <button class="tab-btn hidden" data-tab="pincodes" data-roles="admin">Pincodes</button>
@@ -57,43 +57,66 @@
     </div>
 
     <main class="tab-content">
-      <!-- Bandje -->
+      <!-- Spelers (vroeger "Bandje"): bandjes worden niet meer gescand, dus
+           een speler zoek je in de lijst van vandaag. Geen namen: die worden
+           nergens bewaard. -->
       <section id="tab-bandje" class="tab-panel">
-        <form id="wristband-lookup-form" class="inline-form">
-          <input id="wristband-input" type="text" placeholder="Bandje-ID of speler-UUID" autocomplete="off" />
-          <button type="submit">Bekijk</button>
-        </form>
-
-        <div id="wristband-result" class="hidden">
-          <div class="card">
-            <div class="card-title">Status van <span id="wristband-result-id"></span></div>
-            <div id="wristband-status-badge" class="status-badge"></div>
-          </div>
-
-          <div class="card" id="override-card">
-            <div class="card-title">Status handmatig zetten</div>
-            <form id="override-form" class="stacked-form">
-              <select id="override-status" data-title="Nieuwe status">
-                <option value="NOG_NIET_GESPRONGEN">Nog niet gesprongen</option>
-                <option value="HERKANSING">Herkansing</option>
-                <option value="GESLAAGD">Geslaagd</option>
-                <option value="NIET_GESLAAGD">Niet geslaagd</option>
-              </select>
-              <input id="override-reason" type="text" placeholder="Reden (optioneel)" />
-              <button type="submit">Toepassen</button>
-            </form>
-            <p id="override-message" class="message hidden"></p>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Geschiedenis vandaag</div>
+        <div class="players-layout">
+          <div class="card players-card">
+            <div class="card-head">
+              <div class="card-title">Spelers vandaag</div>
+              <button type="button" id="players-refresh-btn" class="btn-secondary btn-small">Vernieuwen</button>
+            </div>
+            <p class="network-note">
+              Klik op een speler voor zijn geschiedenis<span class="hide-for-student"> en om de status aan te
+              passen</span>. Namen worden niet bewaard: je herkent een speler aan het uur, de telefoon en de code.
+            </p>
             <div class="table-scroll">
-              <table class="data-table" id="wristband-history-table">
+              <table class="data-table players-table" id="players-table">
                 <thead>
-                  <tr><th>Tijdstip</th><th>Type</th><th>Bron</th><th>Detail</th></tr>
+                  <tr><th>Laatst</th><th>Code</th><th>Status</th><th>Telefoon</th></tr>
                 </thead>
                 <tbody></tbody>
               </table>
+            </div>
+            <p id="players-empty" class="network-note hidden">Vandaag nog geen spelers.</p>
+            <form id="wristband-lookup-form" class="inline-form lookup-form">
+              <input id="wristband-input" type="text" placeholder="Of zoek op de volledige code (UUID)" autocomplete="off" />
+              <button type="submit" class="btn-secondary">Zoek</button>
+            </form>
+          </div>
+
+          <div id="wristband-result" class="players-detail hidden">
+            <div class="card">
+              <div class="card-title">Speler <span id="wristband-result-id" class="player-code"></span></div>
+              <div id="wristband-status-badge" class="status-badge"></div>
+            </div>
+
+            <div class="card" id="override-card">
+              <div class="card-title">Status aanpassen</div>
+              <form id="override-form" class="stacked-form">
+                <select id="override-status" data-title="Nieuwe status">
+                  <option value="NOG_NIET_GESPRONGEN">1e poging</option>
+                  <option value="HERKANSING">2e poging – laatste kans</option>
+                  <option value="GESLAAGD">Geslaagd</option>
+                  <option value="NIET_GESLAAGD">Vandaag niet meer toegestaan</option>
+                </select>
+                <input id="override-reason" type="text" maxlength="200" placeholder="Reden (verplicht)" required />
+                <button type="submit">Toepassen</button>
+              </form>
+              <p id="override-message" class="message hidden"></p>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Geschiedenis vandaag</div>
+              <div class="table-scroll">
+                <table class="data-table stack-on-phone" id="wristband-history-table">
+                  <thead>
+                    <tr><th>Uur</th><th>Wat</th><th>Telefoon</th><th>Detail</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -103,7 +126,7 @@
       <section id="tab-logs" class="tab-panel hidden">
         <form id="logs-filter-form" class="inline-form wrap">
           <input id="logs-filter-date" type="date" />
-          <input id="logs-filter-wristband" type="text" placeholder="Bandje-ID" />
+          <input id="logs-filter-wristband" type="text" placeholder="Code van een speler" />
           <select id="logs-filter-group" data-title="Groep">
             <option value="">Alle groepen</option>
             <option value="admin">Beheerder</option>
@@ -112,10 +135,10 @@
           </select>
           <select id="logs-filter-type" data-title="Type">
             <option value="">Alle types</option>
-            <option value="SCAN">Scan</option>
+            <option value="SCAN">Geopend</option>
             <option value="OORDEEL">Oordeel</option>
             <option value="OEFENSPRONG">Oefensprong</option>
-            <option value="GEANNULEERD">Geannuleerd</option>
+            <option value="GEANNULEERD">Geen sprong</option>
             <option value="TIME_OUT">Time-out</option>
             <option value="TOEGANG_SKI_JUMP">Toegang Ski Jump</option>
             <option value="HANDMATIGE_WIJZIGING">Handmatige wijziging</option>
@@ -139,9 +162,9 @@
         </form>
 
         <div class="table-scroll">
-          <table class="data-table" id="logs-table">
+          <table class="data-table stack-on-phone" id="logs-table">
             <thead>
-              <tr><th>Tijdstip</th><th>Type</th><th>Bandje</th><th>Bron</th><th>Groep</th><th>Detail</th></tr>
+              <tr><th>Uur</th><th>Wat</th><th>Speler</th><th>Bron</th><th>Groep</th><th>Detail</th></tr>
             </thead>
             <tbody></tbody>
           </table>
@@ -158,8 +181,8 @@
         <div id="report-stats" class="stat-grid hidden">
           <div class="stat-tile"><div class="stat-value" id="stat-totaal"></div><div class="stat-label">Testsprongen</div></div>
           <div class="stat-tile"><div class="stat-value" id="stat-geslaagd"></div><div class="stat-label">Geslaagd</div></div>
-          <div class="stat-tile"><div class="stat-value" id="stat-herkansing"></div><div class="stat-label">Herkansing</div></div>
-          <div class="stat-tile"><div class="stat-value" id="stat-niet-geslaagd"></div><div class="stat-label">Niet geslaagd</div></div>
+          <div class="stat-tile"><div class="stat-value" id="stat-herkansing"></div><div class="stat-label">2e poging</div></div>
+          <div class="stat-tile"><div class="stat-value" id="stat-niet-geslaagd"></div><div class="stat-label">Niet meer toegestaan</div></div>
           <div class="stat-tile"><div class="stat-value" id="stat-oefensprongen"></div><div class="stat-label">Oefensprongen</div></div>
           <div class="stat-tile"><div class="stat-value" id="stat-gemiddelde"></div><div class="stat-label">Gem. tijd tussen sprongen</div></div>
         </div>
@@ -174,7 +197,7 @@
             van zijn groep. Wat elke groep mag:
           </p>
           <div class="table-scroll">
-            <table class="data-table" id="groups-table">
+            <table class="data-table stack-on-phone" id="groups-table">
               <thead>
                 <tr><th>Groep</th><th>Mag</th><th>Pincode</th><th></th></tr>
               </thead>
@@ -207,24 +230,94 @@
         </div>
       </section>
 
-      <!-- Systeem -->
+      <!-- Systeem: wat dagelijks telt bovenaan (kiosk, telefoons), wat zelden
+           nodig is onderaan. -->
       <section id="tab-systeem" class="tab-panel hidden">
         <div class="card">
-          <div class="card-title">Verbinden met de telefoon-app</div>
+          <div class="card-title">Koppeling met de Lemon-kiosk</div>
           <p>
-            Normaal vindt de telefoon-app deze pc vanzelf op het netwerk. Lukt
-            dat niet, vul dan dit adres in bij <strong>Instellingen → Server</strong>
-            in de app (open die door 10 seconden ergens op het scherm te
-            drukken). De telefoon moet op hetzelfde netwerk zitten als deze pc.
+            Zodra een experience start, stuurt de kiosk de spelers naar dit
+            systeem; ze verschijnen dan vanzelf op het hostscherm. Enkel de
+            unieke code (UUID) van een speler wordt bewaard; naam en foto
+            enkel tijdens de sessie op het hostscherm.
           </p>
-          <div id="network-addresses" class="network-addresses"></div>
-          <p id="network-note" class="network-note hidden"></p>
-          <p id="network-fingerprint" class="network-fingerprint hidden">
-            Certificaatcode: <span id="network-fingerprint-value" class="fingerprint"></span><br />
-            De app toont dezelfde code bij <strong>Instellingen → Server</strong>. Is
-            die anders, dan praat de telefoon niet met deze pc: verwittig dan IT.
+          <table class="data-table lemon-status">
+            <tbody id="lemon-status"></tbody>
+          </table>
+          <div class="card-actions">
+            <button type="button" id="lemon-test-btn" class="btn-secondary">Testspeler sturen</button>
+            <button type="button" id="lemon-settings-toggle" class="btn-secondary" aria-expanded="false"
+                    aria-controls="lemon-settings">Instellingen wijzigen</button>
+          </div>
+          <p id="lemon-message" class="message hidden"></p>
+
+          <div id="lemon-settings" class="lemon-settings-panel hidden">
+            <form id="lemon-settings-form" class="inline-form wrap lemon-settings" autocomplete="off">
+              <label class="lemon-field">
+                <span>IP-adres van de kiosk</span>
+                <input id="lemon-kiosk-host" type="text" inputmode="decimal" placeholder="bv. 10.12.0.170" />
+              </label>
+              <label class="lemon-field lemon-field-port">
+                <span>Poort</span>
+                <input id="lemon-kiosk-port" type="number" min="1" max="65535" value="4100" />
+              </label>
+              <label class="lemon-check">
+                <input id="lemon-poll-enabled" type="checkbox" />
+                <span>Spelers zelf ophalen bij de kiosk (GET), als het doorsturen niet lukt</span>
+              </label>
+              <button type="submit">Opslaan</button>
+            </form>
+            <p class="network-note lemon-save-note">
+              Opslaan geldt meteen, zonder herstart, en blijft bewaard bij updates.
+              Laat het IP-adres leeg om de koppeling uit te zetten.
+            </p>
+            <p id="lemon-settings-message" class="message hidden"></p>
+            <div id="lemon-urls" class="network-addresses"></div>
+          </div>
+
+          <div class="lemon-attempts-title">Laatste contact met de kiosk</div>
+          <div class="table-scroll">
+            <table class="data-table lemon-attempts stack-on-phone">
+              <thead>
+                <tr><th>Uur</th><th>Hoe</th><th>Van</th><th>Resultaat</th></tr>
+              </thead>
+              <tbody id="lemon-attempts"></tbody>
+            </table>
+          </div>
+          <p id="lemon-attempts-empty" class="network-note hidden">
+            Nog niets ontvangen van de kiosk sinds het systeem startte. Start er
+            intussen een experience en komt er hier niets bij, dan bereikt de kiosk
+            deze pc niet: kijk bij <strong>Instellingen wijzigen</strong> of Lemon het
+            juiste adres gebruikt, of zet daar het ophalen (GET) aan.
           </p>
-          <button id="network-refresh-btn" class="btn-secondary">Vernieuwen</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Gekoppelde toestellen</div>
+          <p>
+            Enkel gekoppelde toestellen mogen spelers openen en een oordeel
+            geven. Een nieuw toestel toont bij het openen van het hostscherm
+            een koppelscherm: maak hier een code aan en typ die daar in. Een
+            code is 10 minuten geldig en werkt maar voor één toestel.
+          </p>
+          <button id="pairing-code-btn" class="btn-secondary">Nieuwe koppelcode</button>
+          <div id="pairing-code-result" class="pairing-code-result hidden">
+            <span id="pairing-code-value" class="network-address"></span>
+            <div id="pairing-code-expiry" class="network-address-hint"></div>
+          </div>
+          <p id="devices-message" class="message hidden"></p>
+          <div class="table-scroll">
+            <table id="devices-table" class="data-table stack-on-phone">
+              <thead>
+                <tr><th>Naam</th><th>Gekoppeld op</th><th>Laatst actief</th><th></th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="network-note">
+            Verloren of gestolen toestel? Ontkoppel het hier: het kan dan
+            meteen niets meer.
+          </p>
         </div>
 
         <div class="card">
@@ -252,83 +345,21 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Koppeling met de Lemon-kiosk</div>
+          <div class="card-title">Verbinden met de telefoon-app</div>
           <p>
-            Zodra een experience start, stuurt de kiosk de spelers naar dit
-            systeem; ze verschijnen dan vanzelf op het hostscherm. Enkel de
-            unieke code (UUID) van een speler wordt bewaard. Naam en foto
-            worden enkel tijdens de sessie op het hostscherm getoond.
+            Normaal vindt de telefoon-app deze pc vanzelf op het netwerk. Lukt
+            dat niet, vul dan dit adres in bij <strong>Instellingen → Server</strong>
+            in de app (open die door 10 seconden ergens op het scherm te
+            drukken). De telefoon moet op hetzelfde netwerk zitten als deze pc.
           </p>
-          <table class="data-table lemon-status">
-            <tbody id="lemon-status"></tbody>
-          </table>
-
-          <form id="lemon-settings-form" class="inline-form wrap lemon-settings" autocomplete="off">
-            <label class="lemon-field">
-              <span>IP-adres van de kiosk</span>
-              <input id="lemon-kiosk-host" type="text" inputmode="decimal" placeholder="bv. 10.12.0.170" />
-            </label>
-            <label class="lemon-field lemon-field-port">
-              <span>Poort</span>
-              <input id="lemon-kiosk-port" type="number" min="1" max="65535" value="4100" />
-            </label>
-            <label class="lemon-check">
-              <input id="lemon-poll-enabled" type="checkbox" />
-              <span>Spelers zelf ophalen bij de kiosk (GET), als het doorsturen niet lukt</span>
-            </label>
-            <button type="submit">Opslaan</button>
-          </form>
-          <p id="lemon-settings-message" class="message hidden"></p>
-          <div class="lemon-attempts-title">Laatste contact met de kiosk</div>
-          <div class="table-scroll">
-            <table class="data-table lemon-attempts">
-              <thead>
-                <tr><th>Tijdstip</th><th>Hoe</th><th>Van</th><th>Resultaat</th></tr>
-              </thead>
-              <tbody id="lemon-attempts"></tbody>
-            </table>
-          </div>
-          <p id="lemon-attempts-empty" class="network-note hidden">
-            Nog niets ontvangen van de kiosk sinds het systeem startte. Start er
-            intussen een experience en komt er hier niets bij, dan bereikt de kiosk
-            deze pc niet: kijk na of Lemon het adres hieronder gebruikt, of zet het
-            ophalen (GET) hierboven aan.
+          <div id="network-addresses" class="network-addresses"></div>
+          <p id="network-note" class="network-note hidden"></p>
+          <p id="network-fingerprint" class="network-fingerprint hidden">
+            Certificaatcode: <span id="network-fingerprint-value" class="fingerprint"></span><br />
+            De app toont dezelfde code bij <strong>Instellingen → Server</strong>. Is
+            die anders, dan praat de telefoon niet met deze pc: verwittig dan IT.
           </p>
-          <div id="lemon-urls" class="network-addresses"></div>
-          <p class="network-note">
-            Opslaan geldt meteen, zonder herstart, en blijft bewaard bij updates.
-            Laat het IP-adres leeg om de koppeling uit te zetten.
-          </p>
-          <button id="lemon-test-btn" class="btn-secondary">Testspeler sturen</button>
-          <p id="lemon-message" class="message hidden"></p>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Gekoppelde toestellen</div>
-          <p>
-            Enkel gekoppelde toestellen mogen bandjes scannen en een oordeel
-            geven. Een nieuw toestel toont bij het openen van het hostscherm
-            een koppelscherm: maak hier een code aan en typ die daar in. Een
-            code is 10 minuten geldig en werkt maar voor één toestel.
-          </p>
-          <button id="pairing-code-btn" class="btn-secondary">Nieuwe koppelcode</button>
-          <div id="pairing-code-result" class="pairing-code-result hidden">
-            <span id="pairing-code-value" class="network-address"></span>
-            <div id="pairing-code-expiry" class="network-address-hint"></div>
-          </div>
-          <p id="devices-message" class="message hidden"></p>
-          <div class="table-scroll">
-            <table id="devices-table" class="data-table">
-              <thead>
-                <tr><th>Naam</th><th>Gekoppeld op</th><th>Laatst actief</th><th></th></tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <p class="network-note">
-            Verloren of gestolen toestel? Ontkoppel het hier: het kan dan
-            meteen niets meer.
-          </p>
+          <button id="network-refresh-btn" class="btn-secondary">Vernieuwen</button>
         </div>
 
         <div class="card">
@@ -336,8 +367,8 @@
           <p>
             Sluit de server netjes af — het hostscherm en dit beheerscherm
             werken vanaf dan niet meer, ook niet op de telefoon. <strong>Enkel
-            via de pc zelf</strong> terug op te starten (bureaubladsnelkoppeling
-            of <code>./start.sh</code>) — dit kan niet vanaf de telefoon.
+            via de pc zelf</strong> terug op te starten, met de snelkoppeling
+            Toelatingssysteem op het bureaublad — dit kan niet vanaf de telefoon.
             Gebruik dit enkel bij het einde van de dag of voor onderhoud.
           </p>
           <button id="shutdown-btn" class="btn-danger">Applicatie afsluiten</button>

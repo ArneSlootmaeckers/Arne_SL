@@ -19,7 +19,7 @@ het venster terug te openen. Het systeem echt stoppen gaat enkel via
 **Systeem → Applicatie afsluiten**.
 
 Je kan het beheerscherm ook op een telefoon openen, via de knop
-**"Profiel"** rechtsboven op het hostscherm.
+**"Beheer"** rechtsboven op het hostscherm.
 
 Log in met de pincode van je groep. Er zijn drie groepen, elk met één
 pincode, en het systeem bewaart geen namen:
@@ -27,48 +27,59 @@ pincode, en het systeem bewaart geen namen:
 | Groep | Ziet en mag |
 |---|---|
 | **Beheerder** | Alle tabbladen: ook Pincodes en Systeem |
-| **Vaste medewerkers** | Bandje (opzoeken én corrigeren), Logs, Dagoverzicht |
-| **Studenten** | Enkel Bandje: opzoeken, niet aanpassen |
+| **Vaste medewerkers** | Spelers (bekijken én status aanpassen), Logs, Dagoverzicht |
+| **Studenten** | Enkel Spelers: bekijken, niet aanpassen |
 
 Na **5 foute pincodes** na elkaar is dat toestel **5 minuten geblokkeerd**
 (zo valt een pincode niet te raden); wacht dan en probeer opnieuw. Na
 **2 minuten inactiviteit** log je automatisch uit. Rechtsboven zie je je
-groep; met het **uitlog-icoontje** ernaast log je af, en **← Host** opent
-het hostscherm.
+groep; met het **uitlog-icoontje** ernaast log je af, en **← Hostscherm**
+opent het hostscherm (op de pc zelf: **← Startscherm**).
 
-## Tabblad "Bandje"
+## Tabblad "Spelers"
 
-Typ het bandje-ID (de UUID van de speler, zoals in de logs) in en klik op
-**Bekijk**. Scannen kan niet meer: spelers komen enkel via de kiosk.
+Een lijst van **alle spelers van vandaag**, de laatste bovenaan: het uur,
+een korte **code** (bv. `611E08B5`), de **status** en de **telefoon**. De
+lijst ververst zich vanzelf; **Vernieuwen** doet het meteen. Namen worden
+niet bewaard: je herkent een speler aan het uur, de telefoon en de code.
 
-**Staat de speler nu op het hostscherm?** Dan is het **potloodje**
-rechtsonder op het hostscherm sneller: daar past een vaste medewerker de
-status meteen aan met de pincode van de vaste medewerkers (zie
-`handleiding-host.md`, "Status aanpassen").
+Klik op een speler:
+- je ziet zijn huidige status en de **geschiedenis van vandaag** (geopend,
+  oordelen, geen sprong, wijzigingen), in gewone taal, bv. "Gefaald: 1e
+  poging → 2e poging";
+- onder **"Status aanpassen"** kies je **1e poging**, **2e poging – laatste
+  kans**, **Geslaagd** of **Vandaag niet meer toegestaan**, vul je een
+  **reden** in (verplicht) en klik je op **Toepassen**. Dat wordt gelogd met
+  je groep, de oude en de nieuwe status. Studenten zien dit deel niet: zij
+  kunnen enkel kijken.
 
-- Je ziet de huidige status en de **geschiedenis van vandaag** (alle scans,
-  oordelen en wijzigingen voor dit bandje).
-- Onder **"Status handmatig zetten"** kies je een van de vier statussen:
-  **Nog niet gesprongen**, **Herkansing**, **Geslaagd** of **Niet
-  geslaagd**, en klik je op **Toepassen**. Vul altijd een **reden** in —
-  dit wordt gelogd samen met je groep en de oude/nieuwe status. Studenten
-  zien dit deel niet: zij kunnen een bandje enkel opzoeken. Gebruik dit
-  enkel om een fout van de host te corrigeren, niet als vervanging voor een
-  echte beoordeling bij de testsprong.
+Gebruik dit enkel om een fout te corrigeren, niet als vervanging voor een
+echte beoordeling. **Staat de speler nu op het hostscherm?** Dan is het
+**potloodje** rechtsonder daar sneller (zie `handleiding-host.md`, "Status
+aanpassen"). Ken je de volledige code (UUID, bv. uit een export)? Typ ze
+onderaan in het zoekvak.
 
 ## Tabblad "Logs"
 
-Filter op datum, bandje-ID, groep en/of type gebeurtenis, en klik
-**Zoek**. De kolom **Groep** toont welke groep iets deed. De kolom **Bron** toont welke telefoon iets deed: de naam die op
-die telefoon ingesteld is (bv. "Host 1"), of anders een code zoals
-"toestel-a8f3k2". Met **Exporteer CSV** download je precies de gefilterde lijst als
-CSV-bestand, bijvoorbeeld voor een incidentonderzoek of rapportage.
+Toont standaard de logs van vandaag, de laatste bovenaan. Filter op datum,
+speler, groep en/of type gebeurtenis, en klik **Zoek**.
+- **Uur**: met een datum ingevuld enkel het uur; zonder datum ook de dag.
+- **Speler**: de korte code van een speler. Klik erop om enkel die speler
+  te zien.
+- **Bron**: welke telefoon iets deed (de naam van het koppelen, bv.
+  "Host 1"); **Groep**: welke groep iets deed.
+- **Detail**: in gewone taal, bv. "Gefaald: 1e poging → 2e poging".
+
+Met **Exporteer CSV** download je precies de gefilterde lijst als
+CSV-bestand, bijvoorbeeld voor een incidentonderzoek of rapportage (met de
+volledige code van elke speler).
 
 ## Tabblad "Dagoverzicht"
 
 Kies een datum en klik **Toon** voor het aantal testsprongen, hoeveel
-daarvan geslaagd/herkansing/niet geslaagd waren, het aantal oefensprongen,
-en de gemiddelde tijd tussen twee sprongen bij de testsprong die dag.
+daarvan geslaagd waren, hoeveel spelers op hun 2e poging staan en hoeveel
+vandaag niet meer mogen, het aantal oefensprongen, en de gemiddelde tijd
+tussen twee sprongen bij de testsprong die dag.
 
 ## Tabblad "Pincodes" (enkel voor de beheerder)
 
@@ -87,32 +98,29 @@ is.
 
 ## Tabblad "Systeem" (enkel voor de beheerder)
 
-**Verbinden met de telefoon-app** toont het adres van de pc (bv.
-`10.18.0.155:8000`). Normaal vindt de telefoon-app de pc vanzelf; lukt dat
-niet, vul dan dit adres in bij de instellingen van de app (op de telefoon
-10 seconden ergens op het scherm drukken). Wissel je van netwerk, klik dan
-op **Vernieuwen**. Daaronder staat de **certificaatcode** (bv. `A6A9 E891
-DBC2 04C5`): de app toont dezelfde code bij haar instellingen. Zo kan je
-nakijken dat een telefoon echt met deze pc praat.
+Van boven naar onder: wat je dagelijks nodig hebt eerst, wat zelden nodig
+is onderaan.
 
 **Koppeling met de Lemon-kiosk** toont of de kiosk spelers doorstuurt:
-het ingestelde adres van de kiosk, of het ophalen (fallback) aan staat, en
-wanneer de laatste spelers binnenkwamen. Het adres om aan Lemon door te
-geven staat er ook. Met **Testspeler sturen** verschijnt een verzonnen
-speler op elk gekoppeld hostscherm, om te testen zonder kiosk.
+het ingestelde adres van de kiosk, of het ophalen (fallback) aan staat, of
+het stopbericht (na een oordeel of "geen sprong") lukt, en wanneer de
+laatste spelers binnenkwamen. Met **Testspeler sturen** verschijnt een
+verzonnen speler op elk gekoppeld hostscherm, om te testen zonder kiosk.
 
-**De kiosk instellen**: vul het **IP-adres** van de kiosk in (te krijgen van
-IT, bv. `10.12.0.170`) en de **poort** (normaal `4100`), en klik
-**Opslaan**. Dat geldt meteen, zonder herstart, en blijft staan bij updates.
-Vink **Spelers zelf ophalen** aan als het doorsturen door de kiosk niet
-lukt. Een leeg IP-adres zet de koppeling uit.
+**De kiosk instellen**: klik **Instellingen wijzigen** (staat de kiosk nog
+niet ingesteld, dan staat dat deel al open). Vul het **IP-adres** van de
+kiosk in (te krijgen van IT, bv. `10.12.0.170`) en de **poort** (normaal
+`4100`), en klik **Opslaan**. Dat geldt meteen, zonder herstart, en blijft
+staan bij updates. Vink **Spelers zelf ophalen** aan als het doorsturen
+door de kiosk niet lukt. Een leeg IP-adres zet de koppeling uit. Daar staat
+ook het adres om aan Lemon door te geven.
 
 Onder **Laatste contact met de kiosk** staat elke poging van de kiosk sinds
 het systeem startte, ook als die geweigerd werd: wanneer, van welk adres,
 en wat er gebeurde. Zo zie je waar het misloopt:
 - **Leeg**, terwijl er een experience startte: de kiosk bereikt deze pc
-  niet. Kijk na of Lemon het adres op deze kaart gebruikt, of zet het
-  ophalen (GET) aan.
+  niet. Kijk bij **Instellingen wijzigen** of Lemon het juiste adres
+  gebruikt, of zet daar het ophalen (GET) aan.
 - **"Geweigerd: komt van …"**: de kiosk stuurt vanaf een ander adres dan
   ingesteld. Pas het IP-adres van de kiosk aan, of vraag IT waarom het
   adres verandert.
@@ -121,15 +129,25 @@ en wat er gebeurde. Zo zie je waar het misloopt:
   haakjes staat welk veld niet klopt (nooit de gegevens zelf).
 
 **Gekoppelde toestellen**: enkel telefoons die je hier gekoppeld hebt,
-mogen bandjes scannen en een oordeel geven.
+mogen spelers openen en een oordeel geven.
 - **Nieuwe koppelcode** toont een code van 6 cijfers, 10 minuten geldig,
   voor één telefoon. Typ die in op de telefoon, in het scherm "Toestel
-  koppelen". Klik daarna op **Vernieuwen** om de telefoon in de lijst te
-  zien.
+  koppelen", samen met de naam van de telefoon. Klik daarna op
+  **Vernieuwen** om de telefoon in de lijst te zien.
 - De lijst toont elke gekoppelde telefoon, wanneer hij gekoppeld werd en
   wanneer hij laatst iets deed.
 - **Ontkoppelen**: de telefoon kan meteen niets meer (bv. bij verlies of
   diefstal). Opnieuw gebruiken kan pas met een nieuwe koppelcode.
+
+**Updates**: zie "Updates" hieronder.
+
+**Verbinden met de telefoon-app** toont het adres van de pc (bv.
+`10.18.0.155:8000`). Normaal vindt de telefoon-app de pc vanzelf; lukt dat
+niet, vul dan dit adres in bij de instellingen van de app (op de telefoon
+10 seconden ergens op het scherm drukken). Wissel je van netwerk, klik dan
+op **Vernieuwen**. Daaronder staat de **certificaatcode** (bv. `A6A9 E891
+DBC2 04C5`): de app toont dezelfde code bij haar instellingen. Zo kan je
+nakijken dat een telefoon echt met deze pc praat.
 
 **Applicatie afsluiten** sluit het systeem netjes af: het host- en
 beheerscherm werken vanaf dan niet meer, ook niet op de telefoons. Vraagt
@@ -160,9 +178,9 @@ Per telefoon, één keer:
 2. **Koppel de telefoon**: maak hier op het tabblad **Systeem** een
    **Nieuwe koppelcode** aan en typ die in op de telefoon (scherm
    "Toestel koppelen").
-3. Geef de telefoon een naam: 10 seconden drukken → onder **Dit toestel**
-   de naam invullen (bv. "Host 1") → **Opslaan**. Zo zie je in de logs
-   welke telefoon wat gedaan heeft. Geef elke telefoon een andere naam.
+3. Geef de telefoon bij het koppelen een naam (bv. "Host 1"): dat is het
+   veld onder de koppelcode. Zo zie je in de logs welke telefoon wat gedaan
+   heeft. Dit gebeurt maar één keer.
 4. Zet in de Android-instellingen een **pincode** op de telefoon, en zet
    **"Pincode vragen voor losmaken"** aan (Instellingen → Beveiliging →
    App vastzetten; de naam verschilt per merk).

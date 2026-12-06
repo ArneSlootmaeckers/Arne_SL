@@ -19,7 +19,7 @@ statuslogica in hoofdstuk 2 van de opdracht (of
     het hekje aan en logt de toegangscontrole). Dit is de standaard
     startpagina (`/` verwijst hiernaar door).
   - `/admin/` — beheerscherm voor bevoegd personeel, bereikbaar via de
-    knop **"Profiel"** rechtsboven op het hostscherm (of rechtstreeks op
+    knop **"Beheer"** rechtsboven op het hostscherm (of rechtstreeks op
     `/admin/`)
 - **Geen internetverbinding nodig**: alles draait lokaal op één server
   (mini-pc of Raspberry Pi) binnen het park-netwerk.
@@ -86,7 +86,7 @@ De server luistert op twee poorten:
 
 - **`https://<server-ip>:8000/`** voor de telefoons en de rest van het
   netwerk. Opent rechtstreeks het hostscherm; het beheerscherm
-  (`.../admin/`) is bereikbaar via de knop **"Profiel"** rechtsboven. Een
+  (`.../admin/`) is bereikbaar via de knop **"Beheer"** rechtsboven. Een
   gewone browser toont hier eerst een certificaatwaarschuwing: dat is
   normaal (zie "Beveiliging" hieronder), de telefoon-app niet.
 - **`http://127.0.0.1:8001/`** enkel op de server-pc zelf (niet bereikbaar
@@ -169,8 +169,8 @@ namen (er worden geen personeelsgegevens bewaard):
 | Groep | Mag op het beheerscherm |
 |---|---|
 | **Beheerder** | Alles: ook pincodes instellen, telefoons koppelen en de applicatie afsluiten |
-| **Vaste medewerkers** | Bandjes opzoeken en corrigeren (ook met het potloodje op het hostscherm), logs, dagoverzicht |
-| **Studenten** | Enkel een bandje opzoeken |
+| **Vaste medewerkers** | Spelers bekijken en hun status aanpassen (ook met het potloodje op het hostscherm), logs, dagoverzicht |
+| **Studenten** | Spelers van vandaag bekijken (niet aanpassen) |
 
 De pincodes van vaste medewerkers en studenten stelt de beheerder in op
 het tabblad **"Pincodes"**. De pincode van de beheerder zelf stel je de
@@ -252,7 +252,8 @@ update of herinstallatie, en gaat voor op de waarden in `config.yaml`
 
 **Gegevens (afspraak met IT van Sparkx).** Enkel de UUID van een speler
 wordt bewaard: daarmee worden de pogingen en het resultaat bijgehouden, en
-die staat in de logs in de kolom "Bandje". Naam, foto en de andere
+die staat in de logs in de kolom "Speler" (als korte code: de eerste 8
+tekens). Naam, foto en de andere
 gegevens blijven enkel in het geheugen zolang de sessie loopt (hoogstens
 15 minuten) en worden nergens weggeschreven: niet in de database, niet in
 de logs, niet in logbestanden of foutmeldingen. Geboortedatum en de
@@ -294,10 +295,19 @@ binnen via de kiosk."). Zie `LemonInbox.is_kiosk_player` in
 zolang hij nog geen oordeel kreeg; voor een volgende poging scant hij
 opnieuw aan de kiosk.
 
+**Spelers van vandaag (beheerscherm).** Het eerste tabblad, **Spelers**,
+toont wie vandaag aan de beurt kwam: het uur, een korte code (eerste 8
+tekens van de UUID), de status en de telefoon (`GET
+/api/admin/players/today`, ook voor studenten). Een klik toont de
+geschiedenis en (vaste medewerkers, beheerder) het formulier om de status
+aan te passen. Er wordt daarvoor niets nieuws bewaard: de lijst leest enkel
+het logboek en de dagstatus, dus ook geen namen. Een handmatige wijziging
+vraagt altijd een **reden** (zowel hier als met het potloodje).
+
 **Status aanpassen op het hostscherm (potloodje).** Omdat bandjes niet
 meer gescand worden, past een vaste medewerker (of de beheerder) de
 status van de getoonde speler aan met het potloodje rechtsonder op het
-hostscherm: nieuwe status, eventueel een reden, en de pincode van de
+hostscherm: nieuwe status, een reden (verplicht), en de pincode van de
 groep. Dat gaat naar `POST /api/host/status` (gekoppeld toestel + pincode;
 geen login, geen sessie, zelfde blokkering na 5 foute pogingen; studenten
 worden geweigerd met 403 — nooit 401, want dat betekent op het hostscherm
@@ -430,7 +440,7 @@ backend/
   config.yaml
 frontend/
   host/    # hostscherm: testsprong + Ski Jump-toegang in één, standaard startpagina (/, /host/)
-  admin/   # beheerscherm, bereikbaar via de "Profiel"-knop op het hostscherm (/admin/)
+  admin/   # beheerscherm, bereikbaar via de knop "Beheer" op het hostscherm (/admin/)
   shared/  # gedeelde JS/CSS + logo/favicons: lezer-abstractie, API-client, basisstijl
 docs/
   handleiding-host.md

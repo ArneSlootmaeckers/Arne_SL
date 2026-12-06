@@ -19,18 +19,19 @@ const INACTIVITY_CHECK_INTERVAL_MS = 5000;
 
 const EMPLOYEE_LABEL_KEY = "toelating_admin_employee";
 
+// Zelfde woorden als op het hostscherm.
 const STATUS_INFO = {
-  NOG_NIET_GESPRONGEN: { kleur: "groen", tekst: "Nog niet gesprongen" },
-  HERKANSING: { kleur: "oranje", tekst: "Herkansing" },
-  GESLAAGD: { kleur: "groen", tekst: "Geslaagd" },
-  NIET_GESLAAGD: { kleur: "rood", tekst: "Niet geslaagd" },
+  NOG_NIET_GESPRONGEN: { kleur: "groen", tekst: "1e poging", kort: "1e poging" },
+  HERKANSING: { kleur: "oranje", tekst: "2e poging – laatste kans", kort: "2e poging" },
+  GESLAAGD: { kleur: "groen", tekst: "Geslaagd", kort: "Geslaagd" },
+  NIET_GESLAAGD: { kleur: "rood", tekst: "Vandaag niet meer toegestaan", kort: "Niet meer toegestaan" },
 };
 
 const EVENT_LABELS = {
-  SCAN: "Scan",
+  SCAN: "Geopend", // een speler van de kiosk werd geopend op het hostscherm
   OORDEEL: "Oordeel",
   OEFENSPRONG: "Oefensprong",
-  GEANNULEERD: "Geannuleerd",
+  GEANNULEERD: "Geen sprong",
   TIME_OUT: "Time-out",
   TOEGANG_SKI_JUMP: "Toegang Ski Jump",
   HANDMATIGE_WIJZIGING: "Handmatige wijziging",
@@ -53,6 +54,10 @@ const EVENT_LABELS = {
 };
 
 const VERDICT_LABELS = { GROEN: "geslaagd", ROOD: "gefaald" };
+const ANNULEER_REDENEN = {
+  "nieuwe scan zonder oordeel": "volgende speler kwam binnen",
+  "al afgehandeld op ander toestel": "al afgehandeld op een andere telefoon",
+};
 
 /** "SOME_CODE" -> "Some code", voor codes die (nog) geen eigen label hebben. */
 function humanize(code) {
@@ -86,6 +91,44 @@ function formatDetail(detail) {
     .join(" · ");
 }
 
+function statusText(code) {
+  return STATUS_INFO[code]?.kort ?? code ?? "—";
+}
+
+/** Korte, leesbare code van een speler: de eerste 8 tekens van zijn UUID.
+ * Volstaat om spelers van één dag uit elkaar te houden. */
+function shortCode(id) {
+  if (!id) return "";
+  return /^[0-9a-f]{8}-/i.test(id) ? id.slice(0, 8).toUpperCase() : id;
+}
+
+/** Wat er gebeurde, in gewone taal (bv. "Gefaald: 1e poging → 2e poging"). */
+function describeEvent(event) {
+  const d = event.detail || {};
+  switch (event.event_type) {
+    case "SCAN":
+      return statusText(d.status);
+    case "OORDEEL": {
+      const verdict = d.verdict === "GROEN" ? "Geslaagd" : "Gefaald";
+      return `${verdict}: ${statusText(d.oude_status)} → ${statusText(d.nieuwe_status)}`;
+    }
+    case "HANDMATIGE_WIJZIGING":
+      return `${statusText(d.oude_status)} → ${statusText(d.nieuwe_status)}${d.reden ? ` · reden: ${d.reden}` : ""}`;
+    case "GEANNULEERD":
+      return d.reden ? (ANNULEER_REDENEN[d.reden] ?? d.reden) : "";
+    case "TOEGANG_SKI_JUMP":
+      return d.toegestaan ? "Mag naar de Ski Jump" : "Mag niet naar de Ski Jump";
+    case "OEFENSPRONG":
+      return "Oefensprong";
+    case "TIME_OUT":
+      return "Verlopen zonder bevestiging";
+    case "LEMON_SESSIE":
+      return `${d.spelers} speler(s) · ${LEMON_VIA_LABELS[d.via] ?? d.via}`;
+    default:
+      return formatDetail(event.detail);
+  }
+}
+
 /** Tabelrij via textContent, zodat tekst uit de logs (bandje-ID's, redenen)
  * nooit als HTML geïnterpreteerd wordt. */
 function tableRow(cells) {
@@ -116,6 +159,9 @@ const els = {
     systeem: document.getElementById("tab-systeem"),
   },
 
+  playersTableBody: document.querySelector("#players-table tbody"),
+  playersEmpty: document.getElementById("players-empty"),
+  playersRefreshBtn: document.getElementById("players-refresh-btn"),
   wristbandLookupForm: document.getElementById("wristband-lookup-form"),
   wristbandInput: document.getElementById("wristband-input"),
   wristbandResult: document.getElementById("wristband-result"),
@@ -170,6 +216,8 @@ const els = {
   lemonUrls: document.getElementById("lemon-urls"),
   lemonAttempts: document.getElementById("lemon-attempts"),
   lemonSettingsForm: document.getElementById("lemon-settings-form"),
+  lemonSettingsToggle: document.getElementById("lemon-settings-toggle"),
+  lemonSettingsPanel: document.getElementById("lemon-settings"),
   lemonKioskHost: document.getElementById("lemon-kiosk-host"),
   lemonKioskPort: document.getElementById("lemon-kiosk-port"),
   lemonPollEnabled: document.getElementById("lemon-poll-enabled"),
@@ -193,11 +241,38 @@ let currentEmployee = null;
 let lastActivityAt = Date.now();
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return new Date().toLocaleDateString("sv-SE"); // JJJJ-MM-DD, lokale datum
 }
 
 function formatTimestamp(iso) {
   return new Date(iso).toLocaleString("nl-BE");
+}
+
+function formatTime(iso) {
+  return new Date(iso).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+/** Dag + uur zonder jaar, voor de logs zonder datumfilter. */
+function formatDayTime(iso) {
+  const date = new Date(iso);
+  const day = date.toLocaleDateString("nl-BE", { day: "numeric", month: "numeric" });
+  return `${day} ${date.toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+// ---- Tabellen op de telefoon -------------------------------------------------
+// Een tabel met de klasse "stack-on-phone" toont op een smal scherm elke rij
+// als een blokje (zie style.css). Elke cel krijgt daarvoor de kolomnaam mee.
+function labelCells(table) {
+  const headers = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+  for (const row of table.querySelectorAll("tbody tr")) {
+    [...row.children].forEach((cell, i) => {
+      if (headers[i]) cell.dataset.label = headers[i];
+    });
+  }
+}
+
+for (const table of document.querySelectorAll("table.stack-on-phone")) {
+  new MutationObserver(() => labelCells(table)).observe(table.querySelector("tbody"), { childList: true });
 }
 
 // ---- Auth / session ------------------------------------------------------
@@ -235,8 +310,12 @@ function showAdmin(employee) {
   if (els.tabButtons.find((b) => b.dataset.tab === activeTab).classList.contains("hidden")) {
     switchTab("bandje");
   }
-  // Studenten mogen een bandje enkel opzoeken, niet aanpassen.
+  // Studenten mogen spelers enkel bekijken, niet aanpassen.
   els.overrideCard.classList.toggle("hidden", employee.role === "student");
+  for (const el of document.querySelectorAll(".hide-for-student")) {
+    el.classList.toggle("hidden", employee.role === "student");
+  }
+  loadPlayers();
 
   lastActivityAt = Date.now();
 }
@@ -291,22 +370,84 @@ function switchTab(tab) {
   for (const [name, panel] of Object.entries(els.tabPanels)) {
     panel.classList.toggle("hidden", name !== tab);
   }
+  if (tab === "bandje") loadPlayers();
 }
 
 for (const btn of els.tabButtons) {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 }
 
-// ---- Bandje tab --------------------------------------------------------
+// ---- Spelers tab ---------------------------------------------------------
+// Bandjes worden niet meer gescand: een speler kies je uit de lijst van
+// vandaag. Enkel de UUID, het uur, de telefoon en de status: geen namen.
+
+const PLAYERS_REFRESH_MS = 15000;
+let currentWristband = null;
+
+function statusBadge(code, small = true) {
+  const info = STATUS_INFO[code];
+  const badge = document.createElement("span");
+  badge.className = `status-badge${small ? " status-badge-small" : ""} status-${info?.kleur ?? "grijs"}`;
+  badge.textContent = small ? statusText(code) : info?.tekst ?? code;
+  return badge;
+}
+
+async function loadPlayers() {
+  if (!currentEmployee) return;
+  try {
+    const players = await api.playersToday();
+    els.playersTableBody.textContent = "";
+    for (const player of players) {
+      const row = tableRow([formatTime(player.last_activity), shortCode(player.wristband_id), "", player.device_name || player.last_source]);
+      row.children[1].classList.add("player-code");
+      row.children[2].append(statusBadge(player.status));
+      row.className = "player-row";
+      row.tabIndex = 0;
+      row.dataset.id = player.wristband_id;
+      row.classList.toggle("selected", player.wristband_id === currentWristband);
+      els.playersTableBody.append(row);
+    }
+    els.playersEmpty.classList.toggle("hidden", players.length > 0);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return handleUnauthorized();
+    console.error(err);
+  }
+}
+
+function selectPlayerRow(row) {
+  if (!row) return;
+  lookupWristband(row.dataset.id).then(() => {
+    // Op een smal scherm staat het detail onder de lijst.
+    if (window.matchMedia("(max-width: 1000px)").matches) {
+      els.wristbandResult.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+}
+
+els.playersTableBody.addEventListener("click", (event) => selectPlayerRow(event.target.closest("tr")));
+els.playersTableBody.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    selectPlayerRow(event.target.closest("tr"));
+  }
+});
+els.playersRefreshBtn.addEventListener("click", loadPlayers);
+setInterval(() => {
+  if (activeTab === "bandje" && !document.hidden) loadPlayers();
+}, PLAYERS_REFRESH_MS);
 
 async function lookupWristband(wristbandId) {
   if (!wristbandId) return;
-  els.wristbandInput.value = wristbandId;
+  els.overrideMessage.classList.add("hidden");
   try {
     const status = await api.wristbandStatus(wristbandId);
+    currentWristband = wristbandId;
     renderWristbandStatus(status);
     await loadWristbandHistory(wristbandId);
     els.wristbandResult.classList.remove("hidden");
+    for (const row of els.playersTableBody.children) {
+      row.classList.toggle("selected", row.dataset.id === wristbandId);
+    }
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return handleUnauthorized();
     els.overrideMessage.textContent = err instanceof ApiError ? err.message : "Fout bij opzoeken.";
@@ -316,11 +457,12 @@ async function lookupWristband(wristbandId) {
 }
 
 function renderWristbandStatus(body) {
-  els.wristbandResultId.textContent = body.wristband_id;
+  els.wristbandResultId.textContent = shortCode(body.wristband_id);
+  els.wristbandResultId.title = body.wristband_id;
   const info = STATUS_INFO[body.status];
   els.wristbandStatusBadge.textContent = info.tekst;
   els.wristbandStatusBadge.className = `status-badge status-${info.kleur}`;
-  els.overrideStatus.value = body.status;
+  els.overrideStatus.value = body.status; // werkt ook het zichtbare label bij (picker.js)
 }
 
 async function loadWristbandHistory(wristbandId) {
@@ -328,7 +470,7 @@ async function loadWristbandHistory(wristbandId) {
   els.wristbandHistoryBody.innerHTML = "";
   for (const event of events) {
     els.wristbandHistoryBody.append(
-      tableRow([formatTimestamp(event.timestamp), eventLabel(event.event_type), sourceLabel(event), formatDetail(event.detail)])
+      tableRow([formatTime(event.timestamp), eventLabel(event.event_type), sourceLabel(event), describeEvent(event)])
     );
   }
 }
@@ -340,21 +482,23 @@ els.wristbandLookupForm.addEventListener("submit", (event) => {
 
 els.overrideForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const wristbandId = els.wristbandInput.value.trim();
-  if (!wristbandId) return;
+  if (!currentWristband) return;
+  const reason = els.overrideReason.value.trim();
+  if (!reason) {
+    showMessage(els.overrideMessage, "Vul een reden in.", "error");
+    els.overrideReason.focus();
+    return;
+  }
   try {
-    const result = await api.setWristbandStatus(wristbandId, els.overrideStatus.value, els.overrideReason.value || null);
+    const result = await api.setWristbandStatus(currentWristband, els.overrideStatus.value, reason);
     renderWristbandStatus(result);
-    await loadWristbandHistory(wristbandId);
-    els.overrideMessage.textContent = "Status aangepast.";
-    els.overrideMessage.className = "message success";
-    els.overrideMessage.classList.remove("hidden");
+    await loadWristbandHistory(currentWristband);
+    showMessage(els.overrideMessage, "Status aangepast.", "success");
     els.overrideReason.value = "";
+    loadPlayers();
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return handleUnauthorized();
-    els.overrideMessage.textContent = err instanceof ApiError ? err.message : "Fout bij aanpassen.";
-    els.overrideMessage.className = "message error";
-    els.overrideMessage.classList.remove("hidden");
+    showMessage(els.overrideMessage, err instanceof ApiError ? err.message : "Fout bij aanpassen.", "error");
   }
 });
 
@@ -372,19 +516,30 @@ function currentLogFilters() {
 
 async function searchLogs() {
   try {
-    const events = await api.logs(currentLogFilters());
+    const filters = currentLogFilters();
+    const events = await api.logs(filters);
+    // Met een datumfilter volstaat het uur; zonder ook de dag.
+    const when = filters.event_date ? formatTime : formatDayTime;
     els.logsTableBody.innerHTML = "";
     for (const event of events) {
-      els.logsTableBody.append(
-        tableRow([
-          formatTimestamp(event.timestamp),
-          eventLabel(event.event_type),
-          event.wristband_id || "",
-          sourceLabel(event),
-          event.group ?? "",
-          formatDetail(event.detail),
-        ])
-      );
+      const row = tableRow([
+        when(event.timestamp),
+        eventLabel(event.event_type),
+        "",
+        sourceLabel(event),
+        event.group ?? "",
+        describeEvent(event),
+      ]);
+      if (event.wristband_id) {
+        const code = document.createElement("button");
+        code.type = "button";
+        code.className = "player-code-link";
+        code.textContent = shortCode(event.wristband_id);
+        code.title = "Enkel deze speler tonen";
+        code.dataset.id = event.wristband_id;
+        row.children[2].append(code);
+      }
+      els.logsTableBody.append(row);
     }
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return handleUnauthorized();
@@ -396,6 +551,16 @@ els.logsFilterForm.addEventListener("submit", (event) => {
   event.preventDefault();
   searchLogs();
 });
+
+// Klik op de code van een speler: enkel die speler tonen.
+els.logsTableBody.addEventListener("click", (event) => {
+  const code = event.target.closest(".player-code-link");
+  if (!code) return;
+  els.logsFilterWristband.value = code.dataset.id;
+  searchLogs();
+});
+
+document.querySelector('.tab-btn[data-tab="logs"]').addEventListener("click", searchLogs);
 
 els.exportCsvBtn.addEventListener("click", async () => {
   try {
@@ -442,8 +607,9 @@ els.reportForm.addEventListener("submit", (event) => {
 
 const GROUP_PERMISSIONS = {
   admin: "Alles: ook pincodes, telefoons koppelen en afsluiten",
-  supervisor: "Bandjes opzoeken en corrigeren, logs, dagoverzicht",
-  student: "Enkel een bandje opzoeken",
+  supervisor:
+    "Spelers bekijken en hun status aanpassen (ook met het potloodje op het hostscherm), logs, dagoverzicht",
+  student: "Spelers van vandaag bekijken (niet aanpassen)",
 };
 
 function showMessage(el, text, kind) {
@@ -654,7 +820,7 @@ function renderLemonAttempts(attempts) {
   els.lemonAttemptsEmpty.classList.toggle("hidden", attempts.length > 0);
   for (const attempt of attempts) {
     const row = tableRow([
-      formatTimestamp(attempt.at),
+      formatTime(attempt.at),
       LEMON_ATTEMPT_VIA[attempt.via] ?? attempt.via,
       attempt.sender ?? "",
       attempt.result,
@@ -681,13 +847,13 @@ async function loadLemonStatus(info) {
     els.lemonStatus.append(
       statusRow(
         "Kiosk",
-        status.kiosk_host ? `${status.kiosk_host}:${status.kiosk_port}` : "Niet ingesteld (vul hieronder het IP-adres in)"
+        status.kiosk_host ? `${status.kiosk_host}:${status.kiosk_port}` : "Niet ingesteld (zie Instellingen wijzigen)"
       ),
       statusRow(
         "Ophalen (GET)",
         status.poll_enabled ? (status.poll_error ? `Aan — ${status.poll_error}` : "Aan") : "Uit (enkel doorsturen)"
       ),
-      statusRow("Stopbericht na oordeel", status.scores_error ?? "In orde"),
+      statusRow("Stopbericht (oordeel of geen sprong)", status.scores_error ?? "In orde"),
       statusRow(
         "Laatste spelers",
         status.last_session
@@ -697,6 +863,8 @@ async function loadLemonStatus(info) {
       )
     );
     renderLemonAttempts(status.attempts ?? []);
+    // Nog geen kiosk ingesteld: meteen de instellingen tonen.
+    if (!status.kiosk_host) toggleLemonSettings(true);
     // Het formulier niet overschrijven terwijl de beheerder aan het typen is.
     if (!els.lemonSettingsForm.contains(document.activeElement)) {
       els.lemonKioskHost.value = status.kiosk_host ?? "";
@@ -719,6 +887,16 @@ async function loadLemonStatus(info) {
     showMessage(els.lemonMessage, err instanceof ApiError ? err.message : "Kon de koppeling niet nakijken.", "error");
   }
 }
+
+function toggleLemonSettings(open) {
+  els.lemonSettingsPanel.classList.toggle("hidden", !open);
+  els.lemonSettingsToggle.setAttribute("aria-expanded", String(open));
+  els.lemonSettingsToggle.textContent = open ? "Instellingen verbergen" : "Instellingen wijzigen";
+}
+
+els.lemonSettingsToggle.addEventListener("click", () =>
+  toggleLemonSettings(els.lemonSettingsPanel.classList.contains("hidden"))
+);
 
 els.lemonSettingsForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -887,6 +1065,7 @@ for (const select of document.querySelectorAll("#admin-view select")) {
 }
 
 els.reportDate.value = todayIso();
+els.logsFilterDate.value = todayIso();
 
 startHealthPolling(POLLING_INTERVAL_MS, (online) => {
   els.banner.classList.toggle("hidden", online);

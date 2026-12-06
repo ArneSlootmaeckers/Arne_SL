@@ -45,3 +45,13 @@ def test_manual_override_to_niet_geslaagd_then_blocks_gate(client, supervisor_em
 def test_manual_override_requires_authentication(client):
     response = client.post("/api/admin/wristbands/M003/status", json={"status": "GESLAAGD"})
     assert response.status_code == 401
+
+
+def test_the_admin_screen_requires_a_reason(client, supervisor_employee):
+    token = client.post("/api/auth/login", json={"pincode": "5678"}).json()["token"]
+    response = client.post(
+        "/api/admin/wristbands/M004/status", json={"status": "GESLAAGD", "reason": "  "},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Vul een reden in."

@@ -454,13 +454,15 @@ async function saveEdit(event) {
   event.preventDefault();
   if (!shown) return closeEdit();
   if (!editChoice) return showEditError("Kies eerst de nieuwe status.");
+  const reason = els.editReason.value.trim();
+  if (!reason) return showEditError("Vul een reden in.");
   const pincode = els.editPin.value.trim();
   if (!pincode) return showEditError("Vul de pincode van een vaste medewerker in.");
 
   const { wristbandId, player } = shown;
   els.editSave.disabled = true;
   try {
-    await api.hostSetStatus(wristbandId, editChoice, els.editReason.value.trim() || null, pincode);
+    await api.hostSetStatus(wristbandId, editChoice, reason, pincode);
   } catch (err) {
     if (handleUnpaired(err)) return;
     els.editPin.value = "";
@@ -505,10 +507,10 @@ els.pairForm.addEventListener("submit", handlePair);
 
 const params = new URLSearchParams(location.search);
 
-// De Android-app geeft de naam van dit toestel mee in het adres
-// (?toestel=Host%201). Onthouden, want via "Profiel" → "← Host" komt de
-// pagina ook zonder die parameter terug.
-if (params.has("toestel")) setDeviceName(params.get("toestel"));
+// Oudere versies van de Android-app geven een naam mee in het adres
+// (?toestel=Host%201), ook een lege. De naam wordt nu één keer ingesteld bij
+// het koppelen: een lege naam mag die niet wissen.
+if (params.get("toestel")) setDeviceName(params.get("toestel"));
 
 if (getDeviceToken()) showWaiting();
 else showPairing();

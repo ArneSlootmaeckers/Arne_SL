@@ -62,8 +62,10 @@ ze niets, dan vraagt ze om:
 
 Het instellingenvenster heeft twee delen: **Server** (adres van de pc, met
 een knop **Automatisch zoeken**, en de certificaatcode) en **Dit toestel**
-(naam van de telefoon, host- of beheerscherm, app vastzetten). Alles geldt
-pas na **Opslaan**.
+(host- of beheerscherm, app vastzetten), met onderaan de versie van de app.
+De naam van de telefoon wordt één keer ingesteld, bij het koppelen op het
+hostscherm (de app geeft sinds versionCode 5 geen naam meer mee). Alles
+geldt pas na **Opslaan**.
 
 Daarna toont het hostscherm eenmalig **"Toestel koppelen"**: een admin
 maakt op de pc (beheerscherm → **Systeem** → **Nieuwe koppelcode**) een

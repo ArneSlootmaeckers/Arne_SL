@@ -269,16 +269,27 @@ html, body {
   margin-top: 1.5rem;
 }
 
-.btn-text {
+/* "Geen sprong / annuleer": een echte knop (stopt ook de game aan de
+   kiosk), maar rustiger dan GEFAALD/GESLAAGD. */
+.btn-cancel {
+  width: 100%;
+  max-width: 30rem;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
   background: transparent;
-  color: #c9a227;
-  font-size: clamp(1rem, 2.5vw, 1.4rem);
-  padding: 0.75rem 1.5rem;
-  text-decoration: underline;
+  color: var(--sparkx-geel);
+  border: 2px solid rgba(255, 212, 0, 0.55);
+  font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+  font-weight: 800;
 }
 
-.btn-text:active {
-  color: var(--sparkx-geel);
+.btn-cancel:active {
+  background: rgba(255, 212, 0, 0.12);
+}
+
+/* Plaats houden voor het potloodje rechtsonder. */
+#result-view {
+  padding-bottom: 5.5rem;
 }
 
 /* ---- Potloodje: status aanpassen (vaste medewerkers) ---------------------- */

@@ -13,7 +13,7 @@
 </head>
 <body>
   <img class="brand-mark" src="../shared/logo.png" alt="Sparkx" />
-  <a class="profile-button" href="../admin/">Profiel</a>
+  <a class="profile-button" href="../admin/">Beheer</a>
   <div id="connection-banner" class="connection-banner hidden">
     Geen verbinding met de server – niet laten springen
   </div>
@@ -24,7 +24,7 @@
       <form id="pair-form" class="pair-form" autocomplete="off">
         <h1 class="pair-title">Toestel koppelen</h1>
         <p class="pair-hint">
-          Dit toestel mag nog niet scannen. Vraag een beheerder om een
+          Dit toestel is nog niet gekoppeld. Vraag een beheerder om een
           koppelcode: <strong>Beheer → Systeem → Nieuwe koppelcode</strong>.
         </p>
         <label class="pair-label" for="pair-code">Koppelcode</label>
@@ -67,7 +67,7 @@
       </div>
 
       <div class="secondary-actions" id="cancel-actions">
-        <button id="btn-cancel" class="btn-text">Geen sprong / annuleer</button>
+        <button id="btn-cancel" class="btn-cancel" type="button">Geen sprong / annuleer</button>
       </div>
 
       <!-- Potloodje: status aanpassen, enkel met de pincode van een vaste medewerker. -->
@@ -89,7 +89,7 @@
         <button type="button" class="edit-option status-groen" data-status="GESLAAGD">Geslaagd</button>
         <button type="button" class="edit-option status-rood" data-status="NIET_GESLAAGD">Vandaag niet meer toegestaan</button>
       </div>
-      <input id="edit-reason" class="edit-input" type="text" maxlength="200" placeholder="Reden (niet verplicht)" />
+      <input id="edit-reason" class="edit-input" type="text" maxlength="200" placeholder="Reden (verplicht)" />
       <label class="edit-label" for="edit-pin">Pincode vaste medewerker</label>
       <input id="edit-pin" class="edit-input edit-pin" type="password" inputmode="numeric" maxlength="64" autocomplete="off" />
       <p class="edit-error hidden" id="edit-error"></p>

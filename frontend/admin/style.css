@@ -178,10 +178,18 @@ html, body {
   gap: 0.25rem;
   padding: 0.5rem 0.75rem 0;
   background: var(--kleur-achtergrond-diep);
-  flex-wrap: wrap;
+  /* Eén rij; op een smal scherm schuif je ze opzij. */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab-btn {
+  flex: 0 0 auto;
   background: var(--kleur-achtergrond-paneel);
   color: var(--kleur-tekst-gedempt);
   padding: 0.5rem 0.85rem;
@@ -206,6 +214,18 @@ html, body {
 
 .tab-panel.hidden {
   display: none;
+}
+
+/* Op een breed scherm in het midden, niet tegen de linkerrand. Spelers en
+   logs krijgen meer breedte (lijst + detail, brede tabel). */
+.tab-panel {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+#tab-bandje,
+#tab-logs {
+  max-width: 80rem;
 }
 
 .inline-form {
@@ -234,6 +254,17 @@ html, body {
   background: var(--sparkx-gradient);
   color: var(--kleur-achtergrond-diep);
   font-weight: 900;
+}
+
+/* Een tweede knop in een formulier (bv. Exporteer CSV) valt minder op. */
+.inline-form button.btn-secondary {
+  background: var(--kleur-achtergrond-paneel);
+  color: white;
+  font-weight: 700;
+}
+
+.card .inline-form button.btn-secondary {
+  background: var(--kleur-achtergrond-diep);
 }
 
 /* ---- Eigen keuzelijst (zie picker.js) i.p.v. het grijze systeemvenster ---- */
@@ -347,7 +378,6 @@ button.picker-trigger {
   border-radius: 1rem;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
-  max-width: 50rem;
 }
 
 .card .btn-secondary {
@@ -497,7 +527,6 @@ button.picker-trigger {
 
 .table-scroll {
   width: 100%;
-  max-width: 70rem;
   overflow-x: auto;
 }
 
@@ -521,9 +550,14 @@ button.picker-trigger {
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
-  max-width: 60rem;
+}
+
+@media (max-width: 640px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .stat-tile {
@@ -562,4 +596,202 @@ button.picker-trigger {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* ---- Spelers (lijst van vandaag + detail) --------------------------------- */
+
+.players-layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .players-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+
+.players-layout .card {
+  margin-bottom: 0;
+}
+
+.players-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.card-head .card-title {
+  margin-bottom: 0;
+}
+
+.btn-small {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.players-table tbody tr {
+  cursor: pointer;
+}
+
+.players-table tbody tr:hover,
+.players-table tbody tr:focus-visible {
+  background: rgba(255, 255, 255, 0.04);
+  outline: none;
+}
+
+.players-table tbody tr.selected {
+  background: rgba(255, 212, 0, 0.1);
+  box-shadow: inset 3px 0 0 var(--sparkx-geel);
+}
+
+.player-code {
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.player-code-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--sparkx-geel);
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: underline;
+}
+
+.status-badge-small {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lookup-form {
+  margin: 1rem 0 0;
+}
+
+.lookup-form input {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+/* Kolommen met een uur, een telefoon of een code niet afbreken. */
+#players-table td:nth-child(-n + 2),
+#players-table td:nth-child(4),
+#wristband-history-table td:nth-child(1),
+#wristband-history-table td:nth-child(3),
+#logs-table td:nth-child(1),
+#logs-table td:nth-child(3),
+#logs-table td:nth-child(4) {
+  white-space: nowrap;
+}
+
+/* ---- Kiosk (Systeem) ------------------------------------------------------- */
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.lemon-settings-panel {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(159, 195, 209, 0.2);
+}
+
+.lemon-settings-panel .lemon-settings {
+  margin-bottom: 0.5rem;
+}
+
+.lemon-save-note {
+  margin: 0 0 0.75rem;
+}
+
+/* ---- Tabellen op de telefoon: elke rij als een blokje ---------------------- */
+
+@media (max-width: 640px) {
+  .data-table.stack-on-phone thead {
+    display: none;
+  }
+
+  .data-table.stack-on-phone,
+  .data-table.stack-on-phone tbody,
+  .data-table.stack-on-phone tr,
+  .data-table.stack-on-phone td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .data-table.stack-on-phone tr {
+    padding: 0.6rem 0.25rem;
+    border-bottom: 1px solid rgba(159, 195, 209, 0.2);
+  }
+
+  .data-table.stack-on-phone td {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.2rem 0.5rem;
+    border: none;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .data-table.stack-on-phone td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--kleur-tekst-gedempt);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  /* Lege velden (bv. geen speler bij "Inloggen") niet tonen. */
+  .data-table.stack-on-phone td:empty {
+    display: none;
+  }
+
+  /* Cel zonder kolomnaam (een knop): volle breedte. */
+  .data-table.stack-on-phone td:not([data-label]) {
+    justify-content: flex-start;
+    padding-top: 0.5rem;
+  }
+
+  .data-table.stack-on-phone td:not([data-label]) button {
+    width: 100%;
+  }
+
+  #devices-table td:last-child {
+    text-align: left;
+  }
+
+  .table-scroll {
+    overflow-x: visible;
+  }
+}
+
+/* De spelerslijst blijft ook op de telefoon een (compacte) tabel. */
+@media (max-width: 640px) {
+  .players-table th,
+  .players-table td {
+    padding: 0.5rem 0.35rem;
+    font-size: 0.85rem;
+  }
 }

@@ -97,7 +97,7 @@ vraag een beheerder om de kiosk in te stellen (beheerscherm, tabblad
    druk op **"Geen sprong / annuleer"** om meteen terug te gaan.
 
 **Sprong toch niet doorgegaan?** (bezoeker bedenkt zich, wordt weggeroepen, …)
-Druk dan, tijdens het beoordelen, op de kleine link **"Geen sprong /
+Druk dan, tijdens het beoordelen, op de knop **"Geen sprong /
 annuleer"** onder de knoppen. Dit wist de openstaande sprong meteen,
 zonder dat de status verandert, en stopt ook de game van die speler aan de
 kiosk (net als GESLAAGD of GEFAALD). De speler kan later opnieuw starten
@@ -129,7 +129,7 @@ om iemand een extra kans te geven.
    is; de huidige status staat gemarkeerd met **nu**.
 2. Kies de nieuwe status: **1e poging**, **2e poging – laatste kans**,
    **Geslaagd** of **Vandaag niet meer toegestaan**.
-3. Vul eventueel een reden in (komt in het logboek).
+3. Vul een **reden** in (verplicht; komt in het logboek).
 4. Tik de **pincode van de vaste medewerkers** in en tik op **Opslaan**.
 
 De speler verschijnt meteen opnieuw met de nieuwe status; geeft die recht
@@ -184,12 +184,13 @@ seconden ononderbroken** ergens op het scherm, tot het venster
   certificaat vertrouwen**: enkel gebruiken als de code gelijk is aan die
   op de pc.
 - **Dit toestel:**
-  - de **naam** van deze telefoon (bv. "Host 1") — die zie je later in de
-    logs op het beheerscherm, zodat je weet welke telefoon wat gedaan heeft;
-  - of de app het **Hostscherm** of het **Beheerscherm** toont;
+  - welk scherm deze telefoon opent: het **Hostscherm** of het
+    **Beheerscherm**;
   - **App vastzetten** aan of uit (zie hieronder).
 
-Wijzigingen gelden pas na **Opslaan**.
+Wijzigingen gelden pas na **Opslaan**. Onderaan staat de **versie van de app**
+(handig als je hulp vraagt). De naam van de telefoon stel je één keer in, bij
+het koppelen.
 
 ## App vastzetten (enkel voor de beheerder)
 

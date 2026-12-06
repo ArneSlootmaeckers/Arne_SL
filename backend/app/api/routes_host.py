@@ -259,7 +259,7 @@ def change_status(
         raise PermissionDeniedError("Enkel vaste medewerkers en de beheerder kunnen de status aanpassen.")
 
     scan_service.set_status_manually(
-        db, wristband_id=payload.wristband_id, status=payload.status, reason=payload.reason or None,
+        db, wristband_id=payload.wristband_id, status=payload.status, reason=payload.reason,
         employee_id=employee.id, source=device.device_id, tz=settings.tz, close_open_scans=True,
     )
     return WristbandStatusResponse(wristband_id=payload.wristband_id, status=payload.status)

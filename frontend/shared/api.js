@@ -110,6 +110,8 @@ export const api = {
   logout: () => request("POST", "/api/auth/logout"),
   me: () => request("GET", "/api/auth/me"),
 
+  // Spelers van vandaag (enkel UUID, uur, telefoon en status; geen namen).
+  playersToday: () => request("GET", "/api/admin/players/today"),
   wristbandStatus: (wristbandId) => request("GET", `/api/admin/wristbands/${encodeURIComponent(wristbandId)}`),
   wristbandHistory: (wristbandId) =>
     request("GET", `/api/admin/wristbands/${encodeURIComponent(wristbandId)}/history`),

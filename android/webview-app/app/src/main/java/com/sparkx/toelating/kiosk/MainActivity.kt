@@ -16,7 +16,6 @@ import android.nfc.NfcAdapter
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.InputFilter
 import android.text.InputType
 import android.view.Gravity
 import android.view.MotionEvent
@@ -52,7 +51,6 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import org.json.JSONObject
 import java.net.URL
-import java.net.URLEncoder
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import javax.net.ssl.HttpsURLConnection
@@ -61,7 +59,6 @@ private const val PREFS_NAME = "toelating_kiosk"
 private const val KEY_SERVER = "server_address"
 private const val KEY_SCREEN = "screen_path"
 private const val KEY_KIOSK = "kiosk_mode"
-private const val KEY_DEVICE_NAME = "device_name"
 // Geheime sleutel die het hostscherm krijgt bij het koppelen van dit toestel
 // (zie DeviceKeyBridge).
 private const val KEY_DEVICE_TOKEN = "device_token"
@@ -646,8 +643,9 @@ class MainActivity : AppCompatActivity() {
             layoutParams = fullWidth(bottomMarginDp)
         }
 
-    /** Twee delen: "Server" (waar staat de pc) en "Dit toestel" (naam, welk
-     * scherm, vastzetten). Alles wordt pas toegepast bij Opslaan. */
+    /** Twee delen: "Server" (waar staat de pc) en "Dit toestel" (welk scherm,
+     * vastzetten). De naam van de telefoon wordt één keer ingesteld, bij het
+     * koppelen op het hostscherm. Alles wordt pas toegepast bij Opslaan. */
     private fun showSettingsDialog(forceShow: Boolean = false, notice: String? = null) {
         settingsDialogShowing = true
         val panel = brandedPanel()
@@ -691,14 +689,10 @@ class MainActivity : AppCompatActivity() {
 
         // ---- Dit toestel
         panel.addView(sectionHeader("Dit toestel"))
-        // Verschijnt in de logs op het beheerscherm i.p.v. een toestel-code.
-        val nameInput = brandedInput(
-            "Naam, bv. Host 1",
-            prefs.getString(KEY_DEVICE_NAME, "") ?: "",
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES,
-            bottomMarginDp = 12,
-        ).apply { filters = arrayOf(InputFilter.LengthFilter(40)) }
-        panel.addView(nameInput)
+        panel.addView(
+            brandedText("Welk scherm opent deze telefoon?", bottomMarginDp = 4, color = "#FFFFFF", sizeSp = 14f)
+                .apply { gravity = Gravity.START },
+        )
 
         val accentTint = ColorStateList.valueOf(Color.parseColor(COLOR_SPARKX_GEEL))
         val radioGroup = RadioGroup(this).apply {
@@ -768,7 +762,6 @@ class MainActivity : AppCompatActivity() {
                     prefs.edit()
                         .putString(KEY_SERVER, address)
                         .putString(KEY_SCREEN, screenPath)
-                        .putString(KEY_DEVICE_NAME, nameInput.text.toString().trim())
                         .putBoolean(KEY_KIOSK, kioskWanted)
                         .apply()
                     dialog.dismiss()
@@ -796,6 +789,15 @@ class MainActivity : AppCompatActivity() {
                 },
             )
         }
+
+        panel.addView(
+            brandedText(
+                "App-versie ${appVersionName()}",
+                bottomMarginDp = 0,
+                sizeSp = 12f,
+                color = COLOR_TEKST_GEDEMPT,
+            ),
+        )
 
         dialog = showBrandedDialog(panel, cancelable = !forceShow)
         // Ongeacht hoe dit venster sluit (Opslaan, Annuleer, of terugknop/
@@ -881,11 +883,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadServer(address: String, screenPath: String) {
         showingFallbackPage = false
-        val base = "${serverBaseUrl(address)}$screenPath"
-        // Het hostscherm onthoudt deze naam en geeft hem door aan de server
-        // (zie frontend/host/app.js); ook leeg, zodat wissen ook doorkomt.
-        val deviceName = URLEncoder.encode(prefs.getString(KEY_DEVICE_NAME, "") ?: "", "UTF-8")
-        webView.loadUrl("$base?toestel=$deviceName")
+        // Geen naam meer meegeven: die wordt één keer ingesteld bij het
+        // koppelen (een lege naam hier wiste vroeger de naam van het koppelen).
+        webView.loadUrl("${serverBaseUrl(address)}$screenPath")
     }
 
     private fun clearConnectionErrorViews() {
@@ -1025,6 +1025,9 @@ class MainActivity : AppCompatActivity() {
     // met een knop die de update uit de Play Store installeert. Zo nee (nog
     // niet gepubliceerd, of de app komt niet uit de Play Store): niets tonen
     // en later opnieuw navragen.
+
+    private fun appVersionName(): String =
+        packageManager.getPackageInfo(packageName, 0).versionName ?: ownVersionCode().toString()
 
     private fun ownVersionCode(): Long =
         PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))

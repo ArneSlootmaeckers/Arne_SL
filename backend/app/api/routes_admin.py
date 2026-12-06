@@ -82,6 +82,24 @@ def disable_group(
     return {"ok": True}
 
 
+@router.get("/players/today")
+def get_players_today(
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    _: EmployeeModel = Depends(require_role("admin", "supervisor", "student")),
+) -> list[dict]:
+    """Tabblad "Spelers": wie vandaag aan de beurt kwam (UUID, laatst actief,
+    toestel, status). Bandjes worden niet meer gescand, dus opzoeken gaat via
+    deze lijst. Geen namen: die worden nergens bewaard."""
+    today = local_today(now_utc(), settings.tz)
+    names = device_service.device_names(db)
+    players = log_service.players_today(db, tz=settings.tz, today=today)
+    return [
+        {**player, "status": player["status"].value, "device_name": names.get(player["last_source"])}
+        for player in players
+    ]
+
+
 @router.get("/wristbands/{wristband_id}", response_model=WristbandStatusResponse)
 def get_wristband_status(
     wristband_id: str,

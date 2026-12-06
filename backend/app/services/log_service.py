@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.domain.calendar import local_day_utc_range
 from app.models import EmployeeModel, EventModel
-from app.services.common import now_utc
+from app.services.common import now_utc, read_effective_status
 
 
 def query_events(
@@ -88,3 +88,37 @@ def purge_old_events(db: Session, retention_days: int) -> int:
     if old_events:
         db.commit()
     return len(old_events)
+
+
+def players_today(db: Session, *, tz: ZoneInfo, today: date) -> list[dict]:
+    """Elke speler (bandje-ID = UUID van de kiosk) met iets in het logboek van
+    vandaag: wanneer en op welk toestel hij laatst iets deed, en zijn status
+    nu. Geen nieuwe gegevens: dit leest enkel wat al in de logs en de
+    dagstatus staat, dus ook geen namen."""
+    start_utc, end_utc = local_day_utc_range(today, tz)
+    events = db.execute(
+        select(EventModel)
+        .where(
+            EventModel.wristband_id.is_not(None),
+            EventModel.timestamp >= start_utc,
+            EventModel.timestamp < end_utc,
+        )
+        .order_by(EventModel.timestamp.desc())
+    ).scalars()
+
+    players: dict[str, dict] = {}
+    for event in events:
+        player = players.get(event.wristband_id)
+        if player is None:
+            players[event.wristband_id] = player = {
+                "wristband_id": event.wristband_id,
+                "last_activity": event.timestamp,
+                "last_source": event.source,
+                "jumps": 0,
+            }
+        if event.event_type == "OORDEEL":
+            player["jumps"] += 1
+    for player in players.values():
+        player["status"], _ = read_effective_status(db, player["wristband_id"], today)
+    return list(players.values())
+

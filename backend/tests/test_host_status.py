@@ -12,7 +12,7 @@ from tests.devices import paired
 PLAYER = "21552882-bcff-4abf-801a-08a47e64caa6"
 
 
-def _change(client, host, status, pincode, reason=None):
+def _change(client, host, status, pincode, reason="Verkeerde knop"):
     body = {"wristband_id": PLAYER, "status": status, "pincode": pincode}
     if reason is not None:
         body["reason"] = reason
@@ -96,3 +96,12 @@ def test_the_admin_screen_override_still_works(client, supervisor_employee):
     assert response.status_code == 200
     host = paired(client, "host-1")
     assert client.post("/api/host/scan", json={"wristband_id": PLAYER}, headers=host).json()["status"] == "GESLAAGD"
+
+
+def test_a_reason_is_required(client, supervisor_employee):
+    host = paired(client, "host-1")
+    for reason in (None, "", "   "):
+        response = _change(client, host, "GESLAAGD", "5678", reason=reason)
+        assert response.status_code == 422
+        if reason is not None:
+            assert response.json()["detail"] == "Vul een reden in."
