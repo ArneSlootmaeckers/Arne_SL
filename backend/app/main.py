@@ -141,7 +141,8 @@ async def _poll_lemon_kiosk_periodically(app: FastAPI) -> None:
                 payload = await asyncio.to_thread(
                     fetch_players, client, host=settings.lemon_kiosk_host, port=settings.lemon_kiosk_port
                 )
-                session = inbox.receive(payload, via="get")
+                # None: de kiosk heeft nu niemand (bv. tussen twee games).
+                session = None if payload is None else inbox.receive(payload, via="get")
                 inbox.poll_error = None
             except InvalidLemonDataError as exc:
                 hint = getattr(exc, "hint", "")

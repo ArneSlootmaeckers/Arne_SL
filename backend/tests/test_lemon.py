@@ -183,6 +183,40 @@ def test_get_fallback_errors_never_contain_the_answer():
             lemon_service.fetch_players(client, host=KIOSK_IP, port=4100)
 
 
+@pytest.mark.parametrize("response", [
+    httpx.Response(200, text=""),
+    httpx.Response(200, text="  \n"),
+    httpx.Response(204),
+])
+def test_an_empty_answer_means_no_players_right_now(response):
+    # Tussen twee games antwoordt de kiosk leeg: dat is geen fout.
+    with httpx.Client(transport=httpx.MockTransport(lambda r: response)) as client:
+        assert lemon_service.fetch_players(client, host=KIOSK_IP, port=4100) is None
+
+
+def test_an_unexpected_answer_says_what_kind_but_never_the_content():
+    reply = httpx.Response(200, text="<html>Voornaam Achternaam</html>", headers={"content-type": "text/html"})
+    with httpx.Client(transport=httpx.MockTransport(lambda r: reply)) as client:
+        with pytest.raises(InvalidLemonDataError) as error:
+            lemon_service.fetch_players(client, host=KIOSK_IP, port=4100)
+    assert error.value.hint == "geen JSON: text/html, 32 bytes"
+    assert "Voornaam" not in str(error.value) and "Voornaam" not in error.value.hint
+
+
+def test_get_fallback_with_an_empty_answer_shows_no_error(lemon_settings, monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(main, "fetch_players", lambda client, *, host, port: None)
+    settings = dataclasses.replace(lemon_settings, lemon_poll_enabled=True, lemon_poll_interval_seconds=0.05)
+    with TestClient(create_app(settings), client=("192.168.1.20", 50000)) as client:
+        import time as _time
+        _time.sleep(0.4)
+        inbox = client.app.state.lemon_inbox
+        assert inbox.poll_error is None
+        assert inbox.attempts() == []
+        assert inbox.current() is None
+
+
 def test_verdict_on_one_phone_closes_the_player_on_the_other(lemon_client):
     # Een kioskspeler verschijnt op elk hostscherm: hij mag maar één keer beoordeeld worden.
     _kiosk(lemon_client).post("/api/lemon/session", json=_session())

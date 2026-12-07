@@ -128,6 +128,11 @@ en wat er gebeurde. Zo zie je waar het misloopt:
 - **"Geweigerd: geen kiosk ingesteld"**: vul het IP-adres van de kiosk in.
 - **"Ongeldige gegevens (…)"**: de kiosk stuurt een ander formaat; tussen
   haakjes staat welk veld niet klopt (nooit de gegevens zelf).
+- **"Onverwacht antwoord van de kiosk (geen JSON: …)"**: bij het ophalen
+  (GET) kreeg de pc iets anders dan een lijst spelers. Tussen haakjes staat
+  wat voor antwoord het was (bv. `text/html, 512 bytes`), nooit de inhoud.
+  Een **leeg** antwoord (geen game bezig) is geen fout en verschijnt hier
+  niet.
 
 **Gekoppelde toestellen**: enkel telefoons die je hier gekoppeld hebt,
 mogen spelers openen en een oordeel geven.

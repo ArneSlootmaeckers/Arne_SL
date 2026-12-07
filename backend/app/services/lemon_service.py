@@ -208,18 +208,33 @@ class LemonInbox:
         return self._clock() - session.received_monotonic
 
 
-def fetch_players(client: httpx.Client, *, host: str, port: int) -> object:
-    """Vraagt de spelers op bij de kiosk (GET-fallback). Gooit
-    InvalidLemonDataError met een algemene melding als dat niet lukt; de
-    inhoud van het antwoord komt nooit in een foutmelding."""
+_CONTENT_TYPE = re.compile(r"[^A-Za-z0-9/+.;= -]")
+
+
+def _describe_response(response: httpx.Response) -> str:
+    """Wat voor antwoord het was (soort en grootte), nooit de inhoud."""
+    kind = _CONTENT_TYPE.sub("", response.headers.get("content-type", "")).strip()[:40] or "zonder soort"
+    return f"geen JSON: {kind}, {len(response.content)} bytes"
+
+
+def fetch_players(client: httpx.Client, *, host: str, port: int) -> object | None:
+    """Vraagt de spelers op bij de kiosk (GET-fallback). Geeft None als de
+    kiosk nu niemand heeft (leeg antwoord, bv. tussen twee games): dat is
+    geen fout. Gooit InvalidLemonDataError met een algemene melding als het
+    niet lukt; de inhoud van het antwoord komt nooit in een foutmelding."""
     try:
         response = client.get(f"http://{host}:{port}/players")
         response.raise_for_status()
-        return response.json()
     except httpx.HTTPError:
         raise InvalidLemonDataError("Kiosk niet bereikbaar.") from None
+    if response.status_code == 204 or not response.content.strip():
+        return None
+    try:
+        return response.json()
     except ValueError:
-        raise InvalidLemonDataError("Onverwacht antwoord van de kiosk.") from None
+        error = InvalidLemonDataError("Onverwacht antwoord van de kiosk.")
+        error.hint = _describe_response(response)
+        raise error from None
 
 
 def scores_payload(session_id: str, player_id: str) -> dict:
