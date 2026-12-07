@@ -90,6 +90,8 @@ function toQueryString(params) {
 
 export const api = {
   health: () => request("GET", "/api/health"),
+  // Startscherm van de pc: kiosk en telefoons (enkel vanaf de pc zelf).
+  pcStatus: () => request("GET", "/api/pc/status"),
   // Hostscherm: het toestel stuurt zijn sleutel mee (X-Device-Token), de
   // server leidt daar zelf uit af welk toestel het is.
   pair: (code, name) => request("POST", "/api/host/pair", { code, name }),

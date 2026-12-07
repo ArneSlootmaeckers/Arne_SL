@@ -3,6 +3,8 @@
 "Gemiddelde tijd tussen twee sprongen" is interpreted as the throughput of
 the testsprong: the average gap between consecutive SCAN events that day,
 across all wristbands.
+
+Testspelers (Beheer -> Systeem -> Testspeler sturen) tellen nergens mee.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.domain.calendar import local_day_utc_range
 from app.models import EventModel
+from app.services.lemon_service import is_test_player
 
 
 def daily_report(db: Session, *, report_date: date, tz: ZoneInfo) -> dict:
@@ -28,7 +31,7 @@ def daily_report(db: Session, *, report_date: date, tz: ZoneInfo) -> dict:
         )
         .order_by(EventModel.timestamp)
     )
-    events = list(db.execute(stmt).scalars())
+    events = [event for event in db.execute(stmt).scalars() if not is_test_player(event.wristband_id)]
 
     geslaagd = herkansing = niet_geslaagd = oefensprongen = 0
     scan_timestamps = []

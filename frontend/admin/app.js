@@ -69,9 +69,19 @@ function eventLabel(eventType) {
   return EVENT_LABELS[eventType] ?? humanize(eventType);
 }
 
-/** Naam van de telefoon ("Host 1") als die ingesteld is, anders de code. */
+// Bronnen die geen telefoon zijn, in gewone taal. "admin" zonder meer komt
+// uit oudere logs (toen pc en telefoon nog niet apart stonden).
+const SOURCE_LABELS = {
+  "admin-pc": "Beheer (pc)",
+  "admin-telefoon": "Beheer (telefoon)",
+  admin: "Beheer",
+  "lemon-kiosk": "Kiosk",
+  host: "Hostscherm (niet gekoppeld)",
+};
+
+/** Naam van de telefoon ("Host 1") als die ingesteld is, anders wie het was. */
 function sourceLabel(event) {
-  return event.device_name || event.source;
+  return event.device_name || SOURCE_LABELS[event.source] || event.source;
 }
 
 /** {"oude_status": "HERKANSING", "reden": "..."} -> "oude status: Herkansing · reden: ..."
@@ -95,10 +105,20 @@ function statusText(code) {
   return STATUS_INFO[code]?.kort ?? code ?? "—";
 }
 
+// Testspeler van Beheer → Systeem: herkenbaar begin van de UUID (zelfde als
+// TEST_PLAYER_PREFIX in backend/app/services/lemon_service.py).
+const TEST_PLAYER_PREFIX = "00000000-0000-4000-8000-";
+
+function isTestPlayer(id) {
+  return Boolean(id) && id.startsWith(TEST_PLAYER_PREFIX);
+}
+
 /** Korte, leesbare code van een speler: de eerste 8 tekens van zijn UUID.
- * Volstaat om spelers van één dag uit elkaar te houden. */
+ * Volstaat om spelers van één dag uit elkaar te houden. Een testspeler
+ * heet gewoon "TEST". */
 function shortCode(id) {
   if (!id) return "";
+  if (isTestPlayer(id)) return "TEST";
   return /^[0-9a-f]{8}-/i.test(id) ? id.slice(0, 8).toUpperCase() : id;
 }
 
@@ -400,8 +420,12 @@ async function loadPlayers() {
     for (const player of players) {
       const row = tableRow([formatTime(player.last_activity), shortCode(player.wristband_id), "", player.device_name || player.last_source]);
       row.children[1].classList.add("player-code");
+      if (player.test) {
+        row.classList.add("test-player");
+        row.children[1].title = "Testspeler (Beheer → Systeem): telt niet mee in het dagoverzicht";
+      }
       row.children[2].append(statusBadge(player.status));
-      row.className = "player-row";
+      row.classList.add("player-row");
       row.tabIndex = 0;
       row.dataset.id = player.wristband_id;
       row.classList.toggle("selected", player.wristband_id === currentWristband);
@@ -535,6 +559,7 @@ async function searchLogs() {
         code.type = "button";
         code.className = "player-code-link";
         code.textContent = shortCode(event.wristband_id);
+        if (isTestPlayer(event.wristband_id)) code.classList.add("is-test");
         code.title = "Enkel deze speler tonen";
         code.dataset.id = event.wristband_id;
         row.children[2].append(code);

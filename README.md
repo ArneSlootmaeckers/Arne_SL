@@ -103,8 +103,11 @@ server start onzichtbaar op de achtergrond en het **startscherm van de pc**
 opent (`/pc/`): groot **"Het systeem draait"** en "Je hoeft hier niets in
 te geven", met daaronder **Naar beheer (pincode nodig)**. Zo is duidelijk
 dat het systeem al draait: de pincode is enkel nodig om iets te beheren,
-niet om het systeem te starten. Antwoordt de server niet meer, dan wordt
-het rood: "Het systeem reageert niet". Op de pc zelf gaan de terugknoppen
+niet om het systeem te starten. Eronder staat de toestand van de **kiosk**
+(laatste contact of de fout) en de **telefoons** (aantal gekoppeld, laatst
+actief), via `GET /api/pc/status`: geen pincode nodig, maar enkel vanaf de
+pc zelf (127.0.0.1), en zonder spelers of namen. Antwoordt de server niet
+meer, dan wordt het rood: "Het systeem reageert niet". Op de pc zelf gaan de terugknoppen
 van het beheerscherm naar dit startscherm (er is daar geen hostscherm). In de
 taakbalk staat dan **één venster**: een gewoon, verplaatsbaar
 browservenster zonder adresbalk of tabbladen (Chrome of Edge in

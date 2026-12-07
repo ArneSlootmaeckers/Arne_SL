@@ -59,8 +59,61 @@ html, body {
 
 .pc-lead strong {
   display: block;
-  margin-top: 0.35rem;
   color: white;
+}
+
+/* Kiosk en telefoons: een rij per onderdeel, met een gekleurd bolletje. */
+.pc-checks {
+  list-style: none;
+  margin: 1.5rem auto 0;
+  padding: 1rem 1.25rem 0;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border-top: 1px solid rgba(159, 195, 209, 0.2);
+  text-align: left;
+}
+
+.pc-check {
+  display: grid;
+  grid-template-columns: auto 5.5rem 1fr;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 1.05rem;
+}
+
+.pc-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--kleur-grijs);
+  transform: translateY(0.05rem);
+}
+
+.pc-check[data-state="ok"] .pc-dot {
+  background: #4cc94c;
+}
+
+.pc-check[data-state="warn"] .pc-dot {
+  background: var(--sparkx-oranje);
+}
+
+.pc-check[data-state="bad"] .pc-dot {
+  background: #ff5a4f;
+}
+
+.pc-check-label {
+  font-weight: 800;
+}
+
+.pc-check-value {
+  color: var(--kleur-tekst-gedempt);
+  overflow-wrap: anywhere;
+}
+
+.pc-check[data-state="bad"] .pc-check-value {
+  color: #ff8a80;
 }
 
 .pc-status.is-down {

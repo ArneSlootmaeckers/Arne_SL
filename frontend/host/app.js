@@ -22,7 +22,7 @@ const LEMON_FRESH_SECONDS = 20;
 const STATUS_INFO = {
   NOG_NIET_GESPRONGEN: { kleur: "groen", tekst: "1e poging" },
   HERKANSING: { kleur: "oranje", tekst: "2e poging – laatste kans" },
-  GESLAAGD: { kleur: "groen", tekst: "Geslaagd – oefensprong" },
+  GESLAAGD: { kleur: "groen", tekst: "Geslaagd – mag naar de Ski Jump" },
   NIET_GESLAAGD: { kleur: "rood", tekst: "Vandaag niet meer toegestaan" },
 };
 

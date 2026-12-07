@@ -271,7 +271,7 @@ html, body {
 
 /* Al geslaagd: "Gesprongen". Bewust niet groen zoals de statusbalk erboven,
    maar de geel-oranje hoofdknop van de app, met schaduw: zo is het duidelijk
-   een knop en geen deel van "Geslaagd – oefensprong". */
+   een knop en geen deel van "Geslaagd – mag naar de Ski Jump". */
 .practice-actions {
   width: 100%;
   max-width: 30rem;

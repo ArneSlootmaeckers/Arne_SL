@@ -74,20 +74,20 @@ vraag een beheerder om de kiosk in te stellen (beheerscherm, tabblad
    |---|---|
    | 🟢 Groen — "1e poging" | Bezoeker mag de testsprong doen, eerste kans vandaag |
    | 🟠 Oranje — "2e poging – laatste kans" | Herkansing na een afgekeurde 1e sprong |
-   | 🟢 Groen — "Geslaagd – oefensprong" | Al geslaagd vandaag: mag naar de Ski Jump of een cliff jump doen |
+   | 🟢 Groen — "Geslaagd – mag naar de Ski Jump" | Al geslaagd vandaag: mag naar de Ski Jump of een cliff jump doen |
    | 🔴 Rood — "Vandaag niet meer toegestaan" | Twee keer afgekeurd, mag niet meer springen |
 
 3. **Bij oranje of het eerste groen** (1e/2e poging): beoordeel de sprong en
    druk op de grote knop **GESLAAGD** (goed) of **GEFAALD** (fout). Hier
    is **geen tijdslimiet**: het scherm blijft staan tot je een oordeel
    geeft, hoe lang de sprong ook duurt.
-   - Wordt de sprong goedgekeurd? Dan toont het scherm meteen "Geslaagd —
-     oefensprong" met een leeglopende balk, en sluit zichzelf na
+   - Wordt de sprong goedgekeurd? Dan toont het scherm meteen "Geslaagd – mag
+     naar de Ski Jump" met een leeglopende balk, en sluit zichzelf na
      5 seconden automatisch af.
    - Bij "2e poging – laatste kans" die ook wordt afgekeurd, toont het
      scherm "Vandaag niet meer toegestaan" met dezelfde balk, en sluit
      zichzelf na 5 seconden automatisch af.
-4. **Bij "Geslaagd – oefensprong"** (al geslaagd, komt terug via de kiosk):
+4. **Bij "Geslaagd – mag naar de Ski Jump"** (al geslaagd, komt terug via de kiosk):
    er is geen oordeel nodig. Er loopt **geen timer**: het scherm blijft
    staan tot jij kiest.
    - Deed de bezoeker de **Ski Jump** of een **cliff jump**? Druk op

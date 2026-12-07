@@ -138,12 +138,21 @@ class LemonInbox:
         # Het laatste contact met de kiosk (ook geweigerd of ongeldig), voor
         # Beheer -> Systeem. Zonder namen of andere ontvangen gegevens.
         self._attempts: deque[dict] = deque(maxlen=10)
+        # Wanneer de kiosk laatst goed antwoordde (ook "nu niemand"), voor het
+        # startscherm van de pc.
+        self.last_contact_at: datetime | None = None
 
     def record_attempt(self, *, via: str, sender: str | None, result: str, ok: bool) -> None:
         with self._lock:
-            self._attempts.appendleft(
-                {"at": now_utc(), "via": via, "sender": sender, "result": result, "ok": ok}
-            )
+            now = now_utc()
+            self._attempts.appendleft({"at": now, "via": via, "sender": sender, "result": result, "ok": ok})
+            if ok:
+                self.last_contact_at = now
+
+    def mark_contact(self) -> None:
+        """De kiosk antwoordde goed op het ophalen (GET), ook zonder spelers."""
+        with self._lock:
+            self.last_contact_at = now_utc()
 
     def attempts(self) -> list[dict]:
         with self._lock:
@@ -255,12 +264,26 @@ def send_scores(client: httpx.Client, *, host: str, port: int, payload: dict) ->
         raise InvalidLemonDataError("Stopbericht naar de kiosk mislukt.") from None
 
 
+# Een testspeler (Beheer -> Systeem -> Testspeler sturen) krijgt een UUID met
+# een herkenbaar begin: zo staat hij als "Test" in Spelers en het logboek, en
+# telt hij niet mee in het dagoverzicht. Echte UUID's van Lemon beginnen
+# (praktisch) nooit zo.
+TEST_PLAYER_PREFIX = "00000000-0000-4000-8000-"
+
+
+def is_test_player(player_id: str | None) -> bool:
+    return bool(player_id) and player_id.startswith(TEST_PLAYER_PREFIX)
+
+
 def test_session_payload() -> dict:
     """Een verzonnen sessie met één testspeler, om het hostscherm te testen
     zonder kiosk (knop op Beheer -> Systeem)."""
     return {
         "sessionId": f"test-{uuid.uuid4()}",
-        "players": [{"id": str(uuid.uuid4()), "firstName": "Testspeler", "lastName": "", "avatarColor": "#facb0d"}],
+        "players": [{
+            "id": TEST_PLAYER_PREFIX + uuid.uuid4().hex[:12],
+            "firstName": "Testspeler", "lastName": "", "avatarColor": "#facb0d",
+        }],
     }
 
 

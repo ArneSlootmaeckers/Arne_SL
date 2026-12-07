@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.domain.calendar import local_day_utc_range
 from app.models import EmployeeModel, EventModel
 from app.services.common import now_utc, read_effective_status
+from app.services.lemon_service import is_test_player
 
 
 def query_events(
@@ -112,6 +113,7 @@ def players_today(db: Session, *, tz: ZoneInfo, today: date) -> list[dict]:
         if player is None:
             players[event.wristband_id] = player = {
                 "wristband_id": event.wristband_id,
+                "test": is_test_player(event.wristband_id),
                 "last_activity": event.timestamp,
                 "last_source": event.source,
                 "jumps": 0,

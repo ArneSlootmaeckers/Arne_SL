@@ -37,6 +37,7 @@ from app.services.errors import (
     WeakPincodeError,
     WrongResolutionPathError,
 )
+from app.services.common import REQUEST_CLIENT
 from app.services.employee_service import anonymise_accounts
 from app.services import update_service
 from app.services.lemon_service import (
@@ -144,6 +145,7 @@ async def _poll_lemon_kiosk_periodically(app: FastAPI) -> None:
                 # None: de kiosk heeft nu niemand (bv. tussen twee games).
                 session = None if payload is None else inbox.receive(payload, via="get")
                 inbox.poll_error = None
+                inbox.mark_contact()
             except InvalidLemonDataError as exc:
                 hint = getattr(exc, "hint", "")
                 inbox.poll_error = f"{exc} ({hint})" if hint else str(exc)
@@ -251,7 +253,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         host = request.client.host if request.client else None
         if not is_local_client(host, extra_allowed_networks):
             return JSONResponse(status_code=403, content={"detail": "Enkel bereikbaar vanaf het eigen netwerk."})
-        return await call_next(request)
+        # Voor het logboek: kwam een beheeractie van de pc zelf of van een telefoon?
+        token = REQUEST_CLIENT.set(host)
+        try:
+            return await call_next(request)
+        finally:
+            REQUEST_CLIENT.reset(token)
 
     from app.api.routes_admin import router as admin_router
     from app.api.routes_auth import router as auth_router
@@ -259,6 +266,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     from app.api.routes_health import router as health_router
     from app.api.routes_host import router as host_router
     from app.api.routes_lemon import router as lemon_router
+    from app.api.routes_pc import router as pc_router
     from app.api.routes_updates import router as updates_router
 
     app.include_router(health_router)
@@ -267,6 +275,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router)
     app.include_router(admin_router)
     app.include_router(lemon_router)
+    app.include_router(pc_router)
     app.include_router(updates_router)
 
     # Each screen is a plain static site; mount whichever ones exist yet

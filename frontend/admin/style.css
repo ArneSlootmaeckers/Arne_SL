@@ -795,3 +795,13 @@ button.picker-trigger {
     font-size: 0.85rem;
   }
 }
+
+/* Testspeler: herkenbaar, maar minder nadruk (telt niet mee). */
+.players-table tr.test-player td {
+  opacity: 0.6;
+}
+
+.players-table tr.test-player .player-code,
+.player-code-link.is-test {
+  color: var(--sparkx-oranje);
+}

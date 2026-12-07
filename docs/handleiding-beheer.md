@@ -6,6 +6,14 @@ venster met **"Het systeem draait"**. Dan is alles klaar: de telefoons en
 de kiosk werken, en **je hoeft daar niets in te geven**. De telefoons van
 de hosts tonen het hostscherm (zie `handleiding-host.md`).
 
+Onder "Het systeem draait" zie je ook meteen of alles werkt, zonder
+pincode:
+- **Kiosk**: wanneer de kiosk laatst antwoordde (groen), of wat er mis is
+  (rood), of "Niet ingesteld".
+- **Telefoons**: hoeveel er gekoppeld zijn en wanneer er laatst een actief
+  was. Oranje als geen enkele telefoon de laatste 5 minuten iets deed
+  (staat de app open?).
+
 Wil je iets beheren (logboek, dagoverzicht, telefoons koppelen, pincodes,
 updates)? Klik op **Naar beheer** en log in met de pincode van je groep.
 **← Startscherm** brengt je terug.
@@ -43,6 +51,9 @@ een korte **code** (bv. `611E08B5`), de **status** en de **telefoon**. De
 lijst ververst zich vanzelf; **Vernieuwen** doet het meteen. Namen worden
 niet bewaard: je herkent een speler aan het uur, de telefoon en de code.
 
+Een **testspeler** (Systeem → Testspeler sturen) staat er als **TEST**,
+lichter weergegeven, en telt niet mee in het dagoverzicht.
+
 Klik op een speler:
 - je ziet zijn huidige status en de **geschiedenis van vandaag** (geopend,
   oordelen, geen sprong, wijzigingen), in gewone taal, bv. "Gefaald: 1e
@@ -67,7 +78,8 @@ speler, groep en/of type gebeurtenis, en klik **Zoek**.
 - **Speler**: de korte code van een speler. Klik erop om enkel die speler
   te zien.
 - **Bron**: welke telefoon iets deed (de naam van het koppelen, bv.
-  "Host 1"); **Groep**: welke groep iets deed.
+  "Host 1"), of **Beheer (pc)** / **Beheer (telefoon)** voor iets op het
+  beheerscherm, of **Kiosk**; **Groep**: welke groep iets deed.
 - **Detail**: in gewone taal, bv. "Gefaald: 1e poging → 2e poging".
 
 Met **Exporteer CSV** download je precies de gefilterde lijst als
