@@ -19,10 +19,12 @@ const LEMON_POLL_INTERVAL_MS = 1500;
 // meer automatisch geopend: die speler is waarschijnlijk al gesprongen.
 const LEMON_FRESH_SECONDS = 20;
 
+// Grote titel + (soms) een kleinere regel eronder, zodat een lange zin niet
+// op een rare plek afbreekt.
 const STATUS_INFO = {
   NOG_NIET_GESPRONGEN: { kleur: "groen", tekst: "1e poging" },
-  HERKANSING: { kleur: "oranje", tekst: "2e poging – laatste kans" },
-  GESLAAGD: { kleur: "groen", tekst: "Geslaagd – mag naar de Ski Jump" },
+  HERKANSING: { kleur: "oranje", tekst: "2e poging", sub: "Laatste kans" },
+  GESLAAGD: { kleur: "groen", tekst: "Geslaagd", sub: "Mag naar de Ski Jump" },
   NIET_GESLAAGD: { kleur: "rood", tekst: "Vandaag niet meer toegestaan" },
 };
 
@@ -49,6 +51,7 @@ const els = {
   wristbandId: document.getElementById("wristband-id"),
   statusBanner: document.getElementById("status-banner"),
   statusText: document.getElementById("status-text"),
+  statusSub: document.getElementById("status-sub"),
   verdictActions: document.getElementById("verdict-actions"),
   practiceActions: document.getElementById("practice-actions"),
   blockedHint: document.getElementById("blocked-hint"),
@@ -165,10 +168,12 @@ function showRejectedToast(message) {
   setTimeout(() => els.toast.classList.add("hidden"), REJECTED_TOAST_MS);
 }
 
-function applyStatusBanner(status, tekstOverride) {
+function applyStatusBanner(status) {
   const info = STATUS_INFO[status];
   els.statusBanner.className = `status-banner status-${info.kleur}`;
-  els.statusText.textContent = tekstOverride ?? info.tekst;
+  els.statusText.textContent = info.tekst;
+  els.statusSub.textContent = info.sub ?? "";
+  els.statusSub.classList.toggle("hidden", !info.sub);
 }
 
 /** "Gesprongen" bij een speler die al geslaagd is: hij deed de Ski Jump of

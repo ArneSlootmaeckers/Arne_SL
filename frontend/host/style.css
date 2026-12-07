@@ -208,6 +208,17 @@ html, body {
   font-size: clamp(2.2rem, 8vw, 5rem);
   font-weight: 900;
   line-height: 1.1;
+  text-wrap: balance; /* twee regels even lang i.p.v. één los woord */
+}
+
+/* Kleinere regel onder de titel, bv. "Mag naar de Ski Jump". */
+.status-sub {
+  margin-top: 0.5rem;
+  font-size: clamp(1.2rem, 4.5vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  opacity: 0.92;
+  text-wrap: balance;
 }
 
 .timeout-bar-track {
@@ -271,7 +282,7 @@ html, body {
 
 /* Al geslaagd: "Gesprongen". Bewust niet groen zoals de statusbalk erboven,
    maar de geel-oranje hoofdknop van de app, met schaduw: zo is het duidelijk
-   een knop en geen deel van "Geslaagd – mag naar de Ski Jump". */
+   een knop en geen deel van de groene balk "Geslaagd". */
 .practice-actions {
   width: 100%;
   max-width: 30rem;
