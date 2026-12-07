@@ -10,5 +10,5 @@ Bij een nieuwe release (zie docs/handleiding-beheer.md, "Updates"):
   echt in de Play Store staat.
 """
 
-APP_VERSION = "1.0.8"
+APP_VERSION = "1.0.9"
 MIN_ANDROID_VERSION_CODE = 2

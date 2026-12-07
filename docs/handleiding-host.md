@@ -96,9 +96,9 @@ vraag een beheerder om de kiosk in te stellen (beheerscherm, tabblad
 
    Beide knoppen stoppen ook de game aan de kiosk (na een cliff jump of
    zonder sprong stopt die niet vanzelf).
-5. **Bij "Vandaag niet meer toegestaan"**: laat deze bezoeker niet meer
-   springen. Het scherm sluit zichzelf na 5 seconden automatisch af, of
-   druk op **"Geen sprong / annuleer"** om meteen terug te gaan.
+5. **Bij "Vandaag niet meer toegestaan"** (komt terug via de kiosk): laat
+   deze bezoeker niet springen. Er loopt **geen timer**: druk op **"Geen
+   sprong / annuleer"**. Dat stopt ook zijn game aan de kiosk.
 
 **Sprong toch niet doorgegaan?** (bezoeker bedenkt zich, wordt weggeroepen, …)
 Druk dan, tijdens het beoordelen, op de knop **"Geen sprong /

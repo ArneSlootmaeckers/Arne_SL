@@ -3,10 +3,10 @@
 Wires the pure domain rules (app.domain.status) to the database, keeping at
 most one open scan per device and logging every step.
 
-Niets heeft een tijdslimiet: een oordeel (1e/2e poging) niet, en een speler
-die al geslaagd is ook niet. Die laatste blijft open tot de host
-"Gesprongen" (Ski Jump of cliff jump) of "Geen sprong" kiest: het scherm kan
-niet weten of en waar hij sprong. Komt er intussen een nieuwe speler, dan
+Niets heeft een tijdslimiet: een oordeel (1e/2e poging) niet, een speler
+die al geslaagd is niet (open tot "Gesprongen" of "Geen sprong": het scherm
+kan niet weten of en waar hij sprong), en een speler die vandaag niet meer
+mag ook niet (open tot "Geen sprong", dat zijn game aan de kiosk stopt). Komt er intussen een nieuwe speler, dan
 vervangt die de openstaande: de vorige behoudt gewoon zijn status (gelogd
 als GEANNULEERD).
 """
@@ -25,10 +25,11 @@ from app.models import DailyStatusModel, PendingScanModel
 from app.services.common import get_or_create_wristband, log_event, now_utc, read_effective_status
 from app.services.errors import NoPendingScanError, WrongResolutionPathError
 
-# A scan opens a pending interaction: NOG_NIET_GESPRONGEN/HERKANSING wait for
-# a verdict, GESLAAGD for "Gesprongen" or "Geen sprong". NIET_GESLAAGD needs
-# neither, so it opens nothing.
-_PENDING_STATUSES = {Status.NOG_NIET_GESPRONGEN, Status.HERKANSING, Status.GESLAAGD}
+# Elke scan opent iets dat de host zelf afsluit: NOG_NIET_GESPRONGEN/HERKANSING
+# wachten op een oordeel, GESLAAGD op "Gesprongen" of "Geen sprong", en
+# NIET_GESLAAGD op "Geen sprong" (de speler mag niet springen, maar zijn game
+# aan de kiosk loopt wel: die knop stopt ze).
+_PENDING_STATUSES = {Status.NOG_NIET_GESPRONGEN, Status.HERKANSING, Status.GESLAAGD, Status.NIET_GESLAAGD}
 _VERDICT_STATUSES = {Status.NOG_NIET_GESPRONGEN, Status.HERKANSING}
 _VERDICT_STATUS_VALUES = {s.value for s in _VERDICT_STATUSES}
 

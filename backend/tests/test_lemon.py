@@ -366,6 +366,22 @@ def test_a_passed_player_stops_the_game_after_jumped_or_no_jump(lemon_client, se
     assert sent_scores == [(KIOSK_IP, 4100, {"sessionId": "sessie-terug", "players": [{"id": PLAYER_ID, "score": 0}]})]
 
 
+def test_a_player_who_may_not_jump_has_his_game_stopped_with_no_jump(lemon_client, sent_scores):
+    host = paired(lemon_client, "host-1")
+    for attempt in (1, 2):
+        _kiosk(lemon_client).post("/api/lemon/session", json=_session(f"poging-{attempt}"))
+        lemon_client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host)
+        lemon_client.post("/api/host/verdict", json={"verdict": "ROOD"}, headers=host)
+    # Hij komt toch terug aan de kiosk: rood scherm, zijn game loopt.
+    _kiosk(lemon_client).post("/api/lemon/session", json=_session("terug"))
+    body = lemon_client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host).json()
+    assert body["status"] == "NIET_GESLAAGD"
+    sent_scores.clear()
+
+    assert lemon_client.post("/api/host/cancel", headers=host).status_code == 200
+    assert sent_scores == [(KIOSK_IP, 4100, {"sessionId": "terug", "players": [{"id": PLAYER_ID, "score": 0}]})]
+
+
 def test_only_the_judged_player_is_sent_once(lemon_client, sent_scores):
     other = "305b1224-f528-4704-a8a0-5adaefcdd397"
     payload = _session()

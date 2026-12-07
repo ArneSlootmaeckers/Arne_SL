@@ -271,3 +271,22 @@ def test_ski_jump_access_check_is_logged(client, db_session):
     events = db_session.query(EventModel).filter_by(event_type="TOEGANG_SKI_JUMP").all()
     assert len(events) == 1
     assert events[0].wristband_id == "B001"
+
+
+def test_a_player_who_may_not_jump_stays_open_until_no_jump(client, db_session):
+    # Geen timer meer: de speler blijft open tot "Geen sprong / annuleer".
+    for _ in range(2):
+        _scan(client)
+        client.post("/api/host/verdict", json={"verdict": "ROOD"}, headers=paired(client, "host-1"))
+    assert _scan(client).json()["status"] == "NIET_GESLAAGD"
+    time.sleep(1.2)  # langer dan test_settings.scan_timeout_seconds == 1
+
+    # Een oordeel kan niet: hij mag niet springen.
+    assert client.post("/api/host/verdict", json={"verdict": "GROEN"}, headers=paired(client, "host-1")).status_code != 200
+    assert client.post("/api/host/cancel", headers=paired(client, "host-1")).status_code == 200
+    assert _scan(client).json()["status"] == "NIET_GESLAAGD"  # status ongewijzigd
+
+    from app.models import EventModel
+
+    assert db_session.query(EventModel).filter_by(event_type="GEANNULEERD").count() == 1
+

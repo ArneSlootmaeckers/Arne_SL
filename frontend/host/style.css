@@ -502,3 +502,13 @@ html, body {
 .edit-save:disabled {
   opacity: 0.6;
 }
+
+/* Uitleg bij "Vandaag niet meer toegestaan" (enkel Geen sprong). */
+#blocked-hint {
+  max-width: 30rem;
+  margin-top: 0.25rem;
+}
+
+#blocked-hint strong {
+  color: white;
+}

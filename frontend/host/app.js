@@ -51,6 +51,7 @@ const els = {
   statusText: document.getElementById("status-text"),
   verdictActions: document.getElementById("verdict-actions"),
   practiceActions: document.getElementById("practice-actions"),
+  blockedHint: document.getElementById("blocked-hint"),
   btnGesprongen: document.getElementById("btn-gesprongen"),
   finalResultBarTrack: document.getElementById("final-result-bar-track"),
   finalResultBar: document.getElementById("final-result-bar"),
@@ -328,11 +329,15 @@ function renderScanResult(body, player = null) {
   }
   applyStatusBanner(body.status);
 
-  hasPendingScanToCancel = body.requires_verdict || body.requires_practice_ack;
+  // Elke geopende speler blijft open tot de host hem afsluit (geen timers):
+  // de server houdt hem open en "Geen sprong / annuleer" stopt zijn game.
+  const blocked = !body.requires_verdict && !body.requires_practice_ack;
+  hasPendingScanToCancel = true;
   els.verdictActions.classList.toggle("hidden", !body.requires_verdict);
   els.practiceActions.classList.toggle("hidden", !body.requires_practice_ack);
+  els.blockedHint.classList.toggle("hidden", !blocked);
   els.cancelActions.classList.remove("hidden");
-  els.finalResultBarTrack.classList.toggle("hidden", body.requires_verdict || body.requires_practice_ack);
+  els.finalResultBarTrack.classList.add("hidden");
 
   els.waitingView.classList.add("hidden");
   els.resultView.classList.remove("hidden");
@@ -345,8 +350,8 @@ function renderScanResult(body, player = null) {
     // gaat, een cliff jump doet of niet springt: de host kiest "Gesprongen"
     // of "Geen sprong / annuleer" (beide stoppen de game aan de kiosk).
   } else {
-    // NIET_GESLAAGD: niets om af te ronden, gewoon tonen en dan terug.
-    startFinalResultCountdown(FINAL_RESULT_DISPLAY_MS, showWaiting);
+    // Vandaag niet meer toegestaan: geen timer. Hij mag niet springen, maar
+    // zijn game aan de kiosk loopt: "Geen sprong / annuleer" stopt die.
   }
 }
 
@@ -370,6 +375,7 @@ async function handleVerdict(verdict) {
     if (seq !== scanSeq) return;
     playSuccessSound();
     if (shown) shown.status = result.status;
+    els.blockedHint.classList.add("hidden");
     applyStatusBanner(result.status);
     els.verdictActions.classList.add("hidden");
     hasPendingScanToCancel = false;
@@ -496,6 +502,7 @@ async function saveEdit(event) {
     els.verdictActions.classList.add("hidden");
     els.practiceActions.classList.add("hidden");
     els.cancelActions.classList.add("hidden");
+    els.blockedHint.classList.add("hidden");
     startFinalResultCountdown(FINAL_RESULT_DISPLAY_MS, showWaiting);
   }
 }
