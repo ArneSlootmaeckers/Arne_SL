@@ -68,8 +68,18 @@
 
       <!-- Al geslaagd: geen timer. Ski Jump of cliff jump gedaan → Gesprongen;
            niet gesprongen → Geen sprong / annuleer. Beide stoppen de game. -->
-      <div class="actions hidden" id="practice-actions">
-        <button id="btn-gesprongen" class="btn btn-groen">GESPRONGEN</button>
+      <div class="practice-actions hidden" id="practice-actions">
+        <p class="practice-question">Wat deed de speler?</p>
+        <button id="btn-gesprongen" class="btn-gesprongen" type="button">
+          <span class="btn-gesprongen-main">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"
+                    stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/>
+            </svg>
+            Gesprongen
+          </span>
+          <span class="btn-gesprongen-sub">Ski Jump of cliff jump</span>
+        </button>
       </div>
 
       <div class="secondary-actions" id="cancel-actions">
