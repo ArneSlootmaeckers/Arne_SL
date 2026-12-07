@@ -3,10 +3,12 @@
 Wires the pure domain rules (app.domain.status) to the database, keeping at
 most one open scan per device and logging every step.
 
-Een oordeel (1e/2e poging) heeft geen tijdslimiet: de host mag er zo lang
-over doen als nodig. Scant de host intussen een nieuw bandje, dan vervangt
-die scan de openstaande: het vorige bandje kreeg geen oordeel en behoudt
-dus gewoon zijn status (gelogd als GEANNULEERD).
+Niets heeft een tijdslimiet: een oordeel (1e/2e poging) niet, en een speler
+die al geslaagd is ook niet. Die laatste blijft open tot de host
+"Gesprongen" (Ski Jump of cliff jump) of "Geen sprong" kiest: het scherm kan
+niet weten of en waar hij sprong. Komt er intussen een nieuwe speler, dan
+vervangt die de openstaande: de vorige behoudt gewoon zijn status (gelogd
+als GEANNULEERD).
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ from app.services.common import get_or_create_wristband, log_event, now_utc, rea
 from app.services.errors import NoPendingScanError, WrongResolutionPathError
 
 # A scan opens a pending interaction: NOG_NIET_GESPRONGEN/HERKANSING wait for
-# a verdict, GESLAAGD for a practice-jump acknowledgement. NIET_GESLAAGD needs
+# a verdict, GESLAAGD for "Gesprongen" or "Geen sprong". NIET_GESLAAGD needs
 # neither, so it opens nothing.
 _PENDING_STATUSES = {Status.NOG_NIET_GESPRONGEN, Status.HERKANSING, Status.GESLAAGD}
 _VERDICT_STATUSES = {Status.NOG_NIET_GESPRONGEN, Status.HERKANSING}
@@ -40,33 +42,17 @@ class ScanResult:
     expires_at: datetime | None
 
 
-def _expires(pending: PendingScanModel) -> bool:
-    """Enkel een oefensprong verloopt (vangnet als het toestel uitvalt voor de
-    automatische bevestiging); een scan die op een oordeel wacht nooit."""
-    return pending.status_snapshot not in _VERDICT_STATUS_VALUES
-
-
-def _expire_if_stale(db: Session, device_id: str) -> PendingScanModel | None:
-    """Return the device's pending scan if still valid, otherwise clear+log it and return None."""
-    pending = db.get(PendingScanModel, device_id)
-    if pending is not None and _expires(pending) and pending.expires_at <= now_utc():
-        log_event(db, event_type="TIME_OUT", wristband_id=pending.wristband_id, source=device_id)
-        db.delete(pending)
-        db.flush()
-        return None
-    return pending
+def _open_scan(db: Session, device_id: str) -> PendingScanModel | None:
+    """De openstaande speler van dit toestel, of None. Verloopt nooit."""
+    return db.get(PendingScanModel, device_id)
 
 
 def _close_for_new_scan(db: Session, pending: PendingScanModel) -> None:
-    if pending.status_snapshot in _VERDICT_STATUS_VALUES:
-        log_event(
-            db, event_type="GEANNULEERD", wristband_id=pending.wristband_id, source=pending.device_id,
-            detail={"reden": "nieuwe scan zonder oordeel"},
-        )
-    else:
-        # Het hostscherm bevestigt een oefensprong anders zelf na enkele
-        # seconden; een nieuwe scan in die tijd telt dus als bevestigd.
-        log_event(db, event_type="OEFENSPRONG", wristband_id=pending.wristband_id, source=pending.device_id)
+    # Geen oordeel en geen "Gesprongen": de speler behoudt zijn status.
+    log_event(
+        db, event_type="GEANNULEERD", wristband_id=pending.wristband_id, source=pending.device_id,
+        detail={"reden": "nieuwe scan zonder oordeel"},
+    )
     db.delete(pending)
     db.flush()
 
@@ -95,7 +81,7 @@ def register_scan(
     now = now_utc()
     today = local_today(now, tz)
 
-    previous = _expire_if_stale(db, device_id)
+    previous = _open_scan(db, device_id)
     if previous is not None:
         _close_for_new_scan(db, previous)
 
@@ -110,7 +96,8 @@ def register_scan(
         db.commit()
         return ScanResult(wristband_id, status, False, False, None)
 
-    # De kolom is verplicht, maar wordt bij een oordeel-scan genegeerd (zie _expires).
+    # De kolom is verplicht (oudere databases), maar een openstaande speler
+    # verloopt niet meer: de host sluit hem altijd zelf af.
     expires_at = now + timedelta(seconds=timeout_seconds)
     db.add(PendingScanModel(
         device_id=device_id, wristband_id=wristband_id,
@@ -124,7 +111,7 @@ def register_scan(
         status=status,
         requires_verdict=requires_verdict,
         requires_practice_ack=(status is Status.GESLAAGD),
-        expires_at=None if requires_verdict else expires_at,
+        expires_at=None,
     )
 
 
@@ -138,10 +125,10 @@ def submit_verdict(db: Session, *, device_id: str, verdict: Verdict, tz: ZoneInf
     now = now_utc()
     today = local_today(now, tz)
 
-    pending = _expire_if_stale(db, device_id)
+    pending = _open_scan(db, device_id)
     if pending is None:
         db.commit()
-        raise NoPendingScanError("Geen openstaande scan (of deze is verlopen).")
+        raise NoPendingScanError("Geen openstaande speler op dit toestel.")
     if pending.status_snapshot not in _VERDICT_STATUS_VALUES:
         raise WrongResolutionPathError(
             "Dit bandje wacht niet op een oordeel; gebruik de bevestigingsknop."
@@ -173,11 +160,13 @@ def submit_verdict(db: Session, *, device_id: str, verdict: Verdict, tz: ZoneInf
     return VerdictOutcome(wristband_id=wristband_id, new_status=result.new_status)
 
 
-def submit_practice_ack(db: Session, *, device_id: str) -> None:
-    pending = _expire_if_stale(db, device_id)
+def submit_practice_ack(db: Session, *, device_id: str) -> str:
+    """"Gesprongen" bij een speler die al geslaagd is (Ski Jump of cliff
+    jump). Geeft de bandje-ID terug, voor het stopbericht aan de kiosk."""
+    pending = _open_scan(db, device_id)
     if pending is None:
         db.commit()
-        raise NoPendingScanError("Geen openstaande scan (of deze is verlopen).")
+        raise NoPendingScanError("Geen openstaande speler op dit toestel.")
     if pending.status_snapshot != Status.GESLAAGD.value:
         raise WrongResolutionPathError("Dit bandje heeft een oordeel nodig (groen/rood).")
 
@@ -186,6 +175,7 @@ def submit_practice_ack(db: Session, *, device_id: str) -> None:
     _close_on_other_devices(db, wristband_id=wristband_id, device_id=device_id)
     log_event(db, event_type="OEFENSPRONG", wristband_id=wristband_id, source=device_id)
     db.commit()
+    return wristband_id
 
 
 @dataclass(frozen=True)
@@ -201,10 +191,10 @@ def cancel_scan(db: Session, *, device_id: str) -> CancelOutcome:
     the visitor scanned but didn't actually jump (changed their mind, called
     away, ...).
     """
-    pending = _expire_if_stale(db, device_id)
+    pending = _open_scan(db, device_id)
     if pending is None:
         db.commit()
-        raise NoPendingScanError("Geen openstaande scan (of deze is verlopen).")
+        raise NoPendingScanError("Geen openstaande speler op dit toestel.")
 
     wristband_id = pending.wristband_id
     db.delete(pending)
@@ -250,22 +240,3 @@ def set_status_manually(
     )
     db.commit()
     return old_status
-
-
-def reap_expired_pending_scans(db: Session) -> int:
-    """Background sweep so a time-out gets logged promptly even without a next scan."""
-    now = now_utc()
-    expired = list(
-        db.execute(
-            select(PendingScanModel).where(
-                PendingScanModel.expires_at <= now,
-                PendingScanModel.status_snapshot.not_in(_VERDICT_STATUS_VALUES),
-            )
-        ).scalars()
-    )
-    for pending in expired:
-        log_event(db, event_type="TIME_OUT", wristband_id=pending.wristband_id, source=pending.device_id)
-        db.delete(pending)
-    if expired:
-        db.commit()
-    return len(expired)

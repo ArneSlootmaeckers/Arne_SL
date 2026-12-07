@@ -1,5 +1,5 @@
 """HTTP-level tests for the host screen: scans, verdicts, practice jumps,
-"one scan = one verdict", and time-outs (see section 3.1 and 8 of the assignment).
+"one scan = one verdict", and that nothing times out any more (see section 3.1 and 8 of the assignment).
 """
 from __future__ import annotations
 
@@ -81,11 +81,14 @@ def test_new_scan_replaces_a_scan_still_waiting_for_a_verdict(client, db_session
     from app.models import EventModel
 
     replaced = db_session.query(EventModel).filter_by(event_type="GEANNULEERD").all()
-    assert [e.wristband_id for e in replaced] == ["B001"]
+    # B001 zonder oordeel; daarna stond B002 (geslaagd) open zonder
+    # "Gesprongen" toen B001 terugkwam: ook dat telt als geen sprong.
+    assert [e.wristband_id for e in replaced] == ["B001", "B002"]
     assert "nieuwe scan zonder oordeel" in replaced[0].detail
 
 
-def test_new_scan_during_practice_jump_counts_as_practice_jump(client, db_session):
+def test_new_scan_while_a_passed_player_is_open_is_not_counted_as_a_jump(client, db_session):
+    # Zonder "Gesprongen" weet niemand of hij sprong: niet als sprong tellen.
     _scan(client)
     client.post("/api/host/verdict", json={"verdict": "GROEN"}, headers=paired(client, "host-1"))
     assert _scan(client).json()["requires_practice_ack"] is True
@@ -94,22 +97,15 @@ def test_new_scan_during_practice_jump_counts_as_practice_jump(client, db_sessio
 
     from app.models import EventModel
 
-    practice = db_session.query(EventModel).filter_by(event_type="OEFENSPRONG").all()
-    assert [e.wristband_id for e in practice] == ["B001"]
+    assert db_session.query(EventModel).filter_by(event_type="OEFENSPRONG").count() == 0
+    replaced = db_session.query(EventModel).filter_by(event_type="GEANNULEERD").all()
+    assert [e.wristband_id for e in replaced] == ["B001"]
 
 
 def test_verdict_has_no_time_limit(client, db_session):
     scan = _scan(client)
     assert scan.json()["expires_at"] is None
     time.sleep(1.2)  # langer dan test_settings.scan_timeout_seconds == 1
-
-    from app.main import reap_expired_pending_scans
-
-    reap_db = client.app.state.session_factory()
-    try:
-        assert reap_expired_pending_scans(reap_db) == 0
-    finally:
-        reap_db.close()  # anders houdt die sessie de schrijfvergrendeling vast
     response = client.post("/api/host/verdict", json={"verdict": "GROEN"}, headers=paired(client, "host-1"))
     assert response.status_code == 200
     assert response.json()["status"] == "GESLAAGD"
@@ -119,18 +115,33 @@ def test_verdict_has_no_time_limit(client, db_session):
     assert db_session.query(EventModel).filter_by(event_type="TIME_OUT").count() == 0
 
 
-def test_practice_jump_still_times_out(client, db_session):
+def test_a_passed_player_waits_for_the_host(client, db_session):
+    # Geen timer meer: de speler blijft open tot "Gesprongen" of "Geen sprong",
+    # ook als hij eerst naar de Ski Jump gaat.
     _scan(client)
     client.post("/api/host/verdict", json={"verdict": "GROEN"}, headers=paired(client, "host-1"))
-    assert _scan(client).json()["expires_at"] is not None
-    time.sleep(1.2)
+    assert _scan(client).json()["expires_at"] is None
+    time.sleep(1.2)  # langer dan test_settings.scan_timeout_seconds == 1
 
     response = client.post("/api/host/practice-ack", headers=paired(client, "host-1"))
-    assert response.status_code == 409
+    assert response.status_code == 200
 
     from app.models import EventModel
 
-    assert db_session.query(EventModel).filter_by(event_type="TIME_OUT").count() == 1
+    assert db_session.query(EventModel).filter_by(event_type="TIME_OUT").count() == 0
+    assert db_session.query(EventModel).filter_by(event_type="OEFENSPRONG").count() == 1
+
+
+def test_a_passed_player_can_also_be_cancelled(client, db_session):
+    _scan(client)
+    client.post("/api/host/verdict", json={"verdict": "GROEN"}, headers=paired(client, "host-1"))
+    _scan(client)
+    assert client.post("/api/host/cancel", headers=paired(client, "host-1")).status_code == 200
+    assert _scan(client).json()["status"] == "GESLAAGD"  # status ongewijzigd
+
+    from app.models import EventModel
+
+    assert db_session.query(EventModel).filter_by(event_type="OEFENSPRONG").count() == 0
 
 
 def test_verdict_without_pending_scan_is_rejected(client):

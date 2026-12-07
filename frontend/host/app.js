@@ -50,6 +50,8 @@ const els = {
   statusBanner: document.getElementById("status-banner"),
   statusText: document.getElementById("status-text"),
   verdictActions: document.getElementById("verdict-actions"),
+  practiceActions: document.getElementById("practice-actions"),
+  btnGesprongen: document.getElementById("btn-gesprongen"),
   finalResultBarTrack: document.getElementById("final-result-bar-track"),
   finalResultBar: document.getElementById("final-result-bar"),
   cancelActions: document.getElementById("cancel-actions"),
@@ -168,14 +170,17 @@ function applyStatusBanner(status, tekstOverride) {
   els.statusText.textContent = tekstOverride ?? info.tekst;
 }
 
-async function autoAcknowledgePractice() {
+/** "Gesprongen" bij een speler die al geslaagd is: hij deed de Ski Jump of
+ * een cliff jump. Ook de game aan de kiosk wordt gestopt (server). */
+async function handleGesprongen() {
+  clearTimers();
   const seq = scanSeq;
   try {
     await api.practiceAck();
-    playNeutralSound();
+    playSuccessSound();
   } catch (err) {
-    if (handleUnpaired(err)) return;
-    console.error(err);
+    if (seq !== scanSeq || handleUnpaired(err)) return;
+    showRejectedToast(err instanceof ApiError ? err.message : "Er ging iets mis.");
   } finally {
     if (seq === scanSeq) showWaiting();
   }
@@ -325,8 +330,9 @@ function renderScanResult(body, player = null) {
 
   hasPendingScanToCancel = body.requires_verdict || body.requires_practice_ack;
   els.verdictActions.classList.toggle("hidden", !body.requires_verdict);
+  els.practiceActions.classList.toggle("hidden", !body.requires_practice_ack);
   els.cancelActions.classList.remove("hidden");
-  els.finalResultBarTrack.classList.toggle("hidden", body.requires_verdict);
+  els.finalResultBarTrack.classList.toggle("hidden", body.requires_verdict || body.requires_practice_ack);
 
   els.waitingView.classList.add("hidden");
   els.resultView.classList.remove("hidden");
@@ -335,8 +341,9 @@ function renderScanResult(body, player = null) {
     // 1e/2e poging: geen timer — het scherm blijft staan tot er een oordeel
     // is, "Geen sprong / annuleer" gedrukt wordt, of een nieuw bandje scant.
   } else if (body.requires_practice_ack) {
-    // GESLAAGD: bevoegd personeel hoeft niets te doen, dit sluit zichzelf af.
-    startFinalResultCountdown(FINAL_RESULT_DISPLAY_MS, autoAcknowledgePractice);
+    // Al geslaagd: geen timer. Het scherm weet niet of hij naar de Ski Jump
+    // gaat, een cliff jump doet of niet springt: de host kiest "Gesprongen"
+    // of "Geen sprong / annuleer" (beide stoppen de game aan de kiosk).
   } else {
     // NIET_GESLAAGD: niets om af te ronden, gewoon tonen en dan terug.
     startFinalResultCountdown(FINAL_RESULT_DISPLAY_MS, showWaiting);
@@ -487,6 +494,7 @@ async function saveEdit(event) {
     hasPendingScanToCancel = false;
     applyStatusBanner(newStatus);
     els.verdictActions.classList.add("hidden");
+    els.practiceActions.classList.add("hidden");
     els.cancelActions.classList.add("hidden");
     startFinalResultCountdown(FINAL_RESULT_DISPLAY_MS, showWaiting);
   }
@@ -503,6 +511,7 @@ els.editCancel.addEventListener("click", () => {
 els.btnGroen.addEventListener("click", () => handleVerdict("GROEN"));
 els.btnRood.addEventListener("click", () => handleVerdict("ROOD"));
 els.btnCancel.addEventListener("click", handleCancel);
+els.btnGesprongen.addEventListener("click", handleGesprongen);
 els.pairForm.addEventListener("submit", handlePair);
 
 const params = new URLSearchParams(location.search);

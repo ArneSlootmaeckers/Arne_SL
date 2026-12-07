@@ -74,7 +74,7 @@ vraag een beheerder om de kiosk in te stellen (beheerscherm, tabblad
    |---|---|
    | 🟢 Groen — "1e poging" | Bezoeker mag de testsprong doen, eerste kans vandaag |
    | 🟠 Oranje — "2e poging – laatste kans" | Herkansing na een afgekeurde 1e sprong |
-   | 🟢 Groen — "Geslaagd – oefensprong" | Al geslaagd vandaag, dit is een oefensprong |
+   | 🟢 Groen — "Geslaagd – oefensprong" | Al geslaagd vandaag: mag naar de Ski Jump of een cliff jump doen |
    | 🔴 Rood — "Vandaag niet meer toegestaan" | Twee keer afgekeurd, mag niet meer springen |
 
 3. **Bij oranje of het eerste groen** (1e/2e poging): beoordeel de sprong en
@@ -87,11 +87,15 @@ vraag een beheerder om de kiosk in te stellen (beheerscherm, tabblad
    - Bij "2e poging – laatste kans" die ook wordt afgekeurd, toont het
      scherm "Vandaag niet meer toegestaan" met dezelfde balk, en sluit
      zichzelf na 5 seconden automatisch af.
-4. **Bij "Geslaagd – oefensprong"**: er is geen oordeel nodig — de bezoeker
-   mag door naar de Ski Jump. Je hoeft niets in te drukken: het scherm
-   toont een leeglopende balk en sluit zichzelf na 5 seconden automatisch
-   af en is dan klaar voor de volgende speler. Ging de oefensprong toch niet
-   door? Druk dan op **"Geen sprong / annuleer"**.
+4. **Bij "Geslaagd – oefensprong"** (al geslaagd, komt terug via de kiosk):
+   er is geen oordeel nodig. Er loopt **geen timer**: het scherm blijft
+   staan tot jij kiest.
+   - Deed de bezoeker de **Ski Jump** of een **cliff jump**? Druk op
+     **GESPRONGEN**.
+   - **Niet gesprongen?** Druk op **"Geen sprong / annuleer"**.
+
+   Beide knoppen stoppen ook de game aan de kiosk (na een cliff jump of
+   zonder sprong stopt die niet vanzelf).
 5. **Bij "Vandaag niet meer toegestaan"**: laat deze bezoeker niet meer
    springen. Het scherm sluit zichzelf na 5 seconden automatisch af, of
    druk op **"Geen sprong / annuleer"** om meteen terug te gaan.
@@ -113,8 +117,9 @@ kiosk; hij verschijnt dan opnieuw, in het oranje.
   De vorige kreeg dan geen oordeel en behoudt gewoon zijn status (net
   alsof je "Geen sprong / annuleer" had gedrukt) — hij mag dus later
   opnieuw. Geef het oordeel dus vóór de volgende speler aan de kiosk start.
-- Komt tijdens een oefensprong (de balk van 5 seconden) al de volgende
-  speler binnen, dan telt die oefensprong gewoon mee.
+- Staat een geslaagde speler nog open als de volgende speler binnenkomt,
+  dan telt dat als "geen sprong": druk dus eerst op **GESPRONGEN** als hij
+  wel sprong.
 - **Verkeerde knop gedrukt?** Een vaste medewerker past de status aan met
   het **potloodje** rechtsonder (zie hieronder).
 

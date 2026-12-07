@@ -311,6 +311,27 @@ def test_no_jump_for_the_test_player_sends_nothing(lemon_admin, sent_scores):
     assert sent_scores == []
 
 
+def _passed_player_from_the_kiosk(client, host):
+    # Eerst geslaagd (eigen sessie), daarna komt hij terug via de kiosk.
+    _kiosk(client).post("/api/lemon/session", json=_session("sessie-test"))
+    client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host)
+    client.post("/api/host/verdict", json={"verdict": "GROEN"}, headers=host)
+    _kiosk(client).post("/api/lemon/session", json=_session("sessie-terug"))
+    body = client.post("/api/host/scan", json={"wristband_id": PLAYER_ID}, headers=host).json()
+    assert body["requires_practice_ack"] is True
+
+
+@pytest.mark.parametrize("action", ["practice-ack", "cancel"])
+def test_a_passed_player_stops_the_game_after_jumped_or_no_jump(lemon_client, sent_scores, action):
+    # Ski Jump of cliff jump ("Gesprongen"), of "Geen sprong": de game stopt.
+    host = paired(lemon_client, "host-1")
+    _passed_player_from_the_kiosk(lemon_client, host)
+    sent_scores.clear()
+
+    assert lemon_client.post(f"/api/host/{action}", headers=host).status_code == 200
+    assert sent_scores == [(KIOSK_IP, 4100, {"sessionId": "sessie-terug", "players": [{"id": PLAYER_ID, "score": 0}]})]
+
+
 def test_only_the_judged_player_is_sent_once(lemon_client, sent_scores):
     other = "305b1224-f528-4704-a8a0-5adaefcdd397"
     payload = _session()

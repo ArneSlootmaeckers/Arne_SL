@@ -30,7 +30,7 @@ const STATUS_INFO = {
 const EVENT_LABELS = {
   SCAN: "Geopend", // een speler van de kiosk werd geopend op het hostscherm
   OORDEEL: "Oordeel",
-  OEFENSPRONG: "Oefensprong",
+  OEFENSPRONG: "Gesprongen (al geslaagd)", // Ski Jump of cliff jump
   GEANNULEERD: "Geen sprong",
   TIME_OUT: "Time-out",
   TOEGANG_SKI_JUMP: "Toegang Ski Jump",
@@ -119,7 +119,7 @@ function describeEvent(event) {
     case "TOEGANG_SKI_JUMP":
       return d.toegestaan ? "Mag naar de Ski Jump" : "Mag niet naar de Ski Jump";
     case "OEFENSPRONG":
-      return "Oefensprong";
+      return "Ski Jump of cliff jump";
     case "TIME_OUT":
       return "Verlopen zonder bevestiging";
     case "LEMON_SESSIE":

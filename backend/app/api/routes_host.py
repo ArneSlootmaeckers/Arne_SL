@@ -220,9 +220,17 @@ def submit_verdict(
 
 @router.post("/practice-ack")
 def practice_ack(
-    db: Session = Depends(get_db), device: PairedDeviceModel = Depends(require_paired_device)
+    request: Request,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    device: PairedDeviceModel = Depends(require_paired_device),
 ) -> dict:
-    scan_service.submit_practice_ack(db, device_id=device.device_id)
+    """"Gesprongen" bij een speler die al geslaagd is: hij deed de Ski Jump
+    of een cliff jump. De game aan de kiosk wordt (ook) gestopt: na een
+    cliff jump stopt die niet vanzelf."""
+    wristband_id = scan_service.submit_practice_ack(db, device_id=device.device_id)
+    _stop_game_at_kiosk(request, background, settings, wristband_id)
     return {"ok": True}
 
 

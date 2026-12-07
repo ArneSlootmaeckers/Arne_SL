@@ -78,7 +78,8 @@ volledige code van elke speler).
 
 Kies een datum en klik **Toon** voor het aantal testsprongen, hoeveel
 daarvan geslaagd waren, hoeveel spelers op hun 2e poging staan en hoeveel
-vandaag niet meer mogen, het aantal oefensprongen, en de gemiddelde tijd
+vandaag niet meer mogen, hoe vaak een geslaagde speler nog sprong (Ski
+Jump of cliff jump, "Gesprongen" op het hostscherm), en de gemiddelde tijd
 tussen twee sprongen bij de testsprong die dag.
 
 ## Tabblad "Pincodes" (enkel voor de beheerder)

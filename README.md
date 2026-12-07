@@ -346,7 +346,7 @@ Alle instelbare waarden staan in één bestand, `backend/config.yaml`:
 | `lemon_poll_enabled` | Spelers zelf ophalen bij de kiosk (fallback als doorsturen niet werkt) | `false` |
 | `lemon_poll_interval_seconds` | Hoe vaak de spelers opgehaald worden | `2` |
 | `extra_allowed_networks` | Bijkomende netwerken die de server mogen bereiken, enkel nodig als het parknetwerk intern internetadressen gebruikt (bv. `["203.0.113.0/24"]`) | `[]` |
-| `scan_timeout_seconds` | Hoelang een oefensprong op bevestiging wacht (een oordeel bij de 1e/2e poging heeft geen tijdslimiet) | `60` |
+| `scan_timeout_seconds` | Niet meer gebruikt: niets op het hostscherm verloopt nog vanzelf (de host kiest altijd zelf) | `60` |
 | `session_inactivity_timeout_seconds` | Auto-uitloggen na inactiviteit (beheer) | `120` |
 | `log_retention_days` | Bewaartermijn van logs | `365` |
 | `polling_interval_seconds` | Hoe vaak schermen de server pollen | `3` |

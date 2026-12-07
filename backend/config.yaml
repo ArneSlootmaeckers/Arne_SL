@@ -35,8 +35,8 @@ lemon_poll_interval_seconds: 2
 # automatisch bijgewerkt wordt, stel je in op Beheer -> Systeem.
 update_repo: "ArneSlootmaeckers/Arne_SL"
 
-# Hoeveel seconden een oefensprong op bevestiging mag wachten voor die vervalt.
-# (Een scan die op een oordeel wacht, de 1e/2e poging, vervalt nooit.)
+# Niet meer gebruikt: niets op het hostscherm verloopt nog vanzelf (ook een
+# geslaagde speler wacht tot de host "Gesprongen" of "Geen sprong" kiest).
 scan_timeout_seconds: 60
 # Hoeveel seconden inactiviteit voor een beheerdersessie automatisch uitlogt.
 session_inactivity_timeout_seconds: 120

@@ -50,7 +50,6 @@ from app.services.log_service import purge_old_events
 from app.services.maintenance_service import create_backup, purge_old_backups
 from app.services.network_service import is_local_client
 from app.services.rate_limit import AttemptLimiter
-from app.services.scan_service import reap_expired_pending_scans
 
 logger = logging.getLogger("maintenance")
 
@@ -70,7 +69,6 @@ _ERROR_STATUS_CODES: dict[type[DomainServiceError], int] = {
     DeviceNotFoundError: 404,
 }
 
-_REAPER_INTERVAL_SECONDS = 5.0
 _FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 
 
@@ -84,21 +82,6 @@ def _frontend_version() -> str:
             digest.update(str(path.relative_to(_FRONTEND_DIR)).encode())
             digest.update(path.read_bytes())
     return digest.hexdigest()[:12]
-
-
-async def _reap_expired_scans_periodically(app: FastAPI) -> None:
-    while True:
-        await asyncio.sleep(_REAPER_INTERVAL_SECONDS)
-        db = app.state.session_factory()
-        try:
-            # Run off the event loop: this is a blocking DB call, and the sync
-            # API routes already run in Starlette's thread pool, not on the
-            # loop — keeping this here too avoids stalling everything else
-            # (and stalling it is also what stops asyncio from cancelling
-            # this task promptly on shutdown).
-            await asyncio.to_thread(reap_expired_pending_scans, db)
-        finally:
-            db.close()
 
 
 async def _run_maintenance_periodically(app: FastAPI, settings: Settings) -> None:
@@ -199,7 +182,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             db.close()
 
         tasks = [
-            asyncio.create_task(_reap_expired_scans_periodically(app)),
             asyncio.create_task(_run_maintenance_periodically(app, settings)),
             # Doet niets zolang het ophalen uit staat; kan aangezet worden zonder herstart.
             asyncio.create_task(_poll_lemon_kiosk_periodically(app)),
